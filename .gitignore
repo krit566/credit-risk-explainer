@@ -222,3 +222,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 data/
+
+# Trained models are rebuilt by `python -m credit_risk.train`
+models/*.joblib
