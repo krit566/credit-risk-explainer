@@ -5,23 +5,29 @@ Run from the repo root:  streamlit run app/streamlit_app.py
 Each level is one part of the project. Finishing a level's mission unlocks a badge and XP.
 All the real work happens in the credit_risk package; this file only draws the screens.
 """
-import numpy as np
-import pandas as pd
 import streamlit as st
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 
 import ui
-from credit_risk import early_warning as ew
-from credit_risk import ethics, explain, fairness, letters, models, thin_file
-from credit_risk.data import (BILLS, DATA_PATH, FEATURES, PAY_STATUS, PAYMENTS, SENSITIVE, TARGET, clean,
-                              load_clean, readable_groups, split)
 
 st.set_page_config(page_title="Credit Quest · credit risk explainer", page_icon="💜", layout="wide")
 ui.init_state()
 ui.inject_css()
+loading = st.empty()
+loading.info("💜 Loading Credit Quest... the first start can take up to a minute while the models load.")
+
+# Heavy libraries (SHAP, LightGBM, scikit-learn) are imported after the message above is on screen,
+# so the page is never blank while they load.
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from sklearn.linear_model import LogisticRegression  # noqa: E402
+from sklearn.model_selection import train_test_split  # noqa: E402
+from sklearn.pipeline import make_pipeline  # noqa: E402
+from sklearn.preprocessing import StandardScaler  # noqa: E402
+
+from credit_risk import early_warning as ew  # noqa: E402
+from credit_risk import ethics, explain, fairness, letters, models, thin_file  # noqa: E402
+from credit_risk.data import (BILLS, DATA_PATH, FEATURES, PAY_STATUS, PAYMENTS, SENSITIVE, TARGET,  # noqa: E402
+                              clean, load_clean, readable_groups, split)
 
 if not DATA_PATH.exists():
     st.error("data/credit.csv is missing. Run notebooks/01_data.ipynb first.")
@@ -73,6 +79,7 @@ def run_ethics_checks():
 
 
 core = load_core()
+loading.empty()
 level = ui.sidebar()
 
 STATUS_CHOICES = {"Paid in full": -1, "Paid the minimum or part": 0, "1 month late": 1,
