@@ -8,14 +8,30 @@ Built on the [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/da
 
 | Part | Result on the 7,500-customer test set | Where |
 |---|---|---|
-| Default model | LightGBM **ROC-AUC 0.780** vs logistic regression 0.748; threshold 0.18 chosen from a 5:1 cost ratio, cuts expected cost 24% vs a 0.5 cut-off | `notebooks/03_models.ipynb` |
-| Fairness audit | Sex and marital status balanced (disparate impact 0.95+). **Under-25s approved less** (disparate impact 0.73), partly through credit limit acting as a proxy for age | `notebooks/04_fairness.ipynb` |
+| Default model | LightGBM **ROC-AUC 0.779** vs logistic regression 0.748, with monotonic constraints (more lateness never lowers risk); threshold 0.18 from a 5:1 cost ratio cuts expected cost 23% vs a 0.5 cut-off | `notebooks/03_models.ipynb` |
+| Fairness audit | Sex and marital status balanced (disparate impact 0.95+). **Under-25s approved less** (disparate impact 0.74); a proxy test shows age can be predicted from the features with AUC 0.78, mainly through credit limit | `notebooks/04_fairness.ipynb` |
 | "Why was I declined?" letters | SHAP reasons + a counterfactual fix (found for 155 of 200 declined applicants), written in **English or Hindi** by Claude, checked by a guardrail, with a template fallback | `notebooks/05_decline_letters.ipynb` |
 | Early-warning watchlist | Using only April-June, flags October defaulters about 4 months ahead: **lift 2.6** in the riskiest 10% | `notebooks/06_early_warning.ipynb` |
 | Thin-file scoring | On **synthetic** UPI-style data, scores people with no credit history: at a 10% risk tolerance, approves ~60% of applicants a bank would reject today | `notebooks/07_thin_file.ipynb` |
-| What-if dashboard | Change an applicant's numbers and see the decision, reasons and letter; move the threshold and see fairness gaps move | `app/streamlit_app.py` |
+| Ethics checks | k-anonymity, proxy test, four-fifths and equalized-odds flags, monotonic-constraint test, LLM input and guardrail tests; 10 of 12 checks pass, 2 flagged and explained | `ETHICS.md`, `notebooks/08_ethics.ipynb` |
+| **Credit Quest** game dashboard | Six levels with missions, XP and badges: a credit self-check questionnaire, a risk-detective case, a fairness challenge, an early-warning mini-game, a thin-file applicant builder and a live ethics council | `app/streamlit_app.py` |
 
 Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model features**. They are joined back only to audit outcomes.
+
+## Credit Quest: the dashboard as a game
+
+![Credit Quest start screen](docs/images/credit_quest_start.png)
+
+| Level | What you do | Badge |
+|---|---|---|
+| 1 · Credit self-check | Answer 9 questions about your card; see a 300-900 health score, where you went wrong, what you do right, a fix-it plan and the letter | 📝 Self-aware |
+| 2 · Risk detective | Change a declined customer's evidence until the decision flips | 🔄 Decision flipper |
+| 3 · Fairness guardian | Move the cut-off, try per-group cut-offs; lift age disparate impact to 0.8 without raising cost | ⚖️ Fairness guardian |
+| 4 · Early-warning radar | Guess which of two "clean" customers defaults; browse the watchlist with trend sparklines | 📡 Radar operator |
+| 5 · Thin-file pioneer | Build a no-history applicant from UPI habits (synthetic) and get them approved | 🌱 Thin-file pioneer |
+| 6 · Ethics council | Run all ethics checks live; read the model card | 🛡️ Ethics champion |
+
+![Level 1 self-check](docs/images/credit_quest_selfcheck.png)
 
 ## Run it (Windows, PowerShell)
 
@@ -52,9 +68,13 @@ src/credit_risk/
   letters.py        facts -> Claude letter (EN/HI) -> guardrail check -> template fallback
   early_warning.py  April-June features + trends, watchlist metrics
   thin_file.py      synthetic UPI-style data generator, approvals at a risk budget
+  ethics.py         k-anonymity, proxy check, equalized odds, monotonic check
   train.py          trains and saves the models the dashboard uses
-notebooks/01-07     one notebook per step, each ends with its takeaways
-app/                Streamlit dashboard
+notebooks/01-08     one notebook per step, each ends with its takeaways
+app/                Credit Quest dashboard (streamlit_app.py = levels, ui.py = mauve theme, XP and badges)
+.streamlit/         theme colours
+ETHICS.md           the ethics checklist with results
+MODEL_CARD.md       what the model is for and where it fails
 tests/              pytest on a small fake dataset (no download needed)
 ```
 

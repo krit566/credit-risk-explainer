@@ -94,3 +94,26 @@ def test_thin_file_generator_and_budget():
 def test_readable_groups(credit):
     g = readable_groups(credit)
     assert set(g["SEX"]) <= {"Male", "Female"}
+
+
+def test_ethics_checks(credit):
+    from credit_risk import ethics
+    k = ethics.k_anonymity(credit)
+    assert 0 <= k["share_at_risk"] <= 1 and k["smallest_group"] >= 1
+    assert ethics.k_anonymity(credit, band_age=True)["share_at_risk"] <= k["share_at_risk"]
+    train, test = split(credit)
+    gbm = models.fit(models.make_gbm(), train)
+    assert ethics.monotonic_check(gbm, test, "PAY_0", 1, n=200) == 0.0      # constraint holds
+    p = models.predict_proba(gbm, test)
+    eod = ethics.equalized_odds_difference(test[TARGET], p, readable_groups(test)["SEX"], 0.5)
+    assert 0 <= eod <= 1
+    assert ethics.letter_inputs_are_clean({"lang": "en", "reasons": ["x"], "steps": []})
+    assert not ethics.letter_inputs_are_clean({"lang": "en", "reasons": [], "steps": [], "AGE": 30})
+
+
+def test_self_check_row_without_sensitive_columns():
+    from credit_risk.data import clean as clean_
+    row = {"LIMIT_BAL": 100000, **{c: 0 for c in ["PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6"]},
+           **{f"BILL_AMT{i}": 50000 for i in range(1, 7)}, **{f"PAY_AMT{i}": 5000 for i in range(1, 7)}}
+    out = clean_(pd.DataFrame([row]))
+    assert set(FEATURES) <= set(out.columns)

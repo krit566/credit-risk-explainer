@@ -46,8 +46,11 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     """Fix the undocumented codes and add engineered features."""
     df = df.copy()
     # EDUCATION 0, 5, 6 and MARRIAGE 0 are not in the data description: fold them into "Other"
-    df["EDUCATION"] = df["EDUCATION"].replace({0: 4, 5: 4, 6: 4})
-    df["MARRIAGE"] = df["MARRIAGE"].replace({0: 3})
+    # (skipped when they are absent, e.g. the app's self-check never asks for them)
+    if "EDUCATION" in df:
+        df["EDUCATION"] = df["EDUCATION"].replace({0: 4, 5: 4, 6: 4})
+    if "MARRIAGE" in df:
+        df["MARRIAGE"] = df["MARRIAGE"].replace({0: 3})
     # PAY_x uses -2 (no consumption) and -1 (paid in full) and 0 (revolving, paid minimum).
     # For "how late" we only care about positive values, so clip at 0 there.
     delay = df[PAY_STATUS].clip(lower=0)

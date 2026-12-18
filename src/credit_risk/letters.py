@@ -36,7 +36,11 @@ def describe_hi(feature: str, value: float) -> str:
         m = MONTH_HI[MONTH_OF[feature]]
         if value >= 1:
             return f"आपका {m} का भुगतान {int(value)} महीने देर से हुआ"
-        return f"आपके {m} के भुगतान की स्थिति (बिल का न्यूनतम या उससे कम भुगतान)"
+        if value == -1:
+            return f"आपने {m} का पूरा बिल चुकाया"
+        if value <= -2:
+            return f"{m} में आपके कार्ड पर कोई खर्च नहीं हुआ"
+        return f"{m} में आपने समय पर कम से कम न्यूनतम राशि चुकाई"
     if feature == "MAX_DELAY":
         return f"पिछले 6 महीनों में आपकी सबसे लंबी भुगतान देरी {int(value)} महीने की थी"
     if feature == "MONTHS_LATE":

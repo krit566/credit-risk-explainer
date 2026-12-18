@@ -34,9 +34,25 @@ def make_logreg():
     )
 
 
-def make_gbm():
-    """Stronger model: gradient-boosted trees. Kept small so it trains in seconds."""
+# Directions we know in advance. +1: a higher value can never lower the risk; -1: never raise it.
+# Forcing these stops the model learning something indefensible, such as "one more late month
+# makes you safer", from noise. Features not listed are left free (0).
+MONOTONE = {
+    **{c: 1 for c in ["PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6", "MONTHS_LATE", "MAX_DELAY",
+                      "EW_MONTHS_LATE", "EW_DELAY_TREND", "bounce_count", "low_balance_days"]},
+    **{c: -1 for c in ["PAY_RATIO_1", "PAY_RATIO_AVG", "EW_PAY_RATIO", "bill_on_time_rate"]},
+}
+
+
+def monotone_for(features) -> list[int]:
+    return [MONOTONE.get(f, 0) for f in features]
+
+
+def make_gbm(features=FEATURES):
+    """Stronger model: gradient-boosted trees. Kept small so it trains in seconds.
+    `features` is the column order the model will be trained on, used for the monotonic constraints."""
     return LGBMClassifier(
+        monotone_constraints=monotone_for(features),
         n_estimators=400,
         learning_rate=0.03,
         num_leaves=15,

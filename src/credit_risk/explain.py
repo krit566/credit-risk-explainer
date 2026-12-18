@@ -41,7 +41,11 @@ def describe(feature: str, value: float) -> str:
         m = MONTH_OF[feature]
         if value >= 1:
             return f"Your {m} payment was {int(value)} month{'s' if value > 1 else ''} late"
-        return f"Your {m} payment status (paid minimum or less of the bill)"
+        if value == -1:
+            return f"You paid your {m} bill in full"
+        if value <= -2:
+            return f"You had no card spending in {m}"
+        return f"In {m} you paid at least the minimum on time"
     if feature == "MAX_DELAY":
         return f"Your longest payment delay in the last 6 months was {int(value)} month{'s' if value != 1 else ''}"
     if feature == "MONTHS_LATE":
@@ -74,6 +78,17 @@ def top_reasons(row: pd.Series, sv_row: np.ndarray, k: int = 3) -> list[dict]:
         reasons.append({"feature": f, "value": float(row[f]), "impact": float(sv_row[i]),
                         "text": describe(f, row[f])})
     return reasons
+
+
+def top_strengths(row: pd.Series, sv_row: np.ndarray, k: int = 3) -> list[dict]:
+    """The k features that pulled this applicant's risk down the most (what they do well)."""
+    out = []
+    for i in np.argsort(sv_row):
+        if sv_row[i] >= 0 or len(out) == k:
+            break
+        f = FEATURES[i]
+        out.append({"feature": f, "value": float(row[f]), "impact": float(sv_row[i]), "text": describe(f, row[f])})
+    return out
 
 
 # ---------- counterfactuals ----------

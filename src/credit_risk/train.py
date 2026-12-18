@@ -23,7 +23,7 @@ def main():
           "threshold:", threshold)
     models.save({"model": gbm, "threshold": threshold, "features": FEATURES}, "gbm")
 
-    ew = models.make_gbm()
+    ew = models.make_gbm(EW_FEATURES)
     ew_train = add_trend_features(train)
     ew.fit(ew_train[EW_FEATURES], ew_train[TARGET])
     models.save({"model": ew, "features": EW_FEATURES}, "early_warning")
