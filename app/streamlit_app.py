@@ -498,7 +498,8 @@ elif level == "vault":
     victim = c2.selectbox("You want to get into", [o for o in names if o != me], format_func=names.get)
 
     st.markdown("### 🥷 Break-in attempts")
-    for (title, attack), col in zip(vault_demo.ATTACKS.items(), st.columns(len(vault_demo.ATTACKS))):
+    grid = [*st.columns(2), *st.columns(2)]       # two by two, so the text fits on smaller screens
+    for (title, attack), col in zip(vault_demo.ATTACKS.items(), grid):
         with col:
             if st.button(title, key=f"attack_{attack.__name__}", width="stretch"):
                 v["results"][title] = (*attack(v["store"], v["keys"], me, victim), names[me], names[victim])
