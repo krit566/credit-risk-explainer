@@ -34,6 +34,22 @@ LABELS = {
 }
 
 
+SOURCE_URL = "https://archive.ics.uci.edu/static/public/350/data.csv"
+
+
+def download(path: Path = DATA_PATH, source: str = SOURCE_URL) -> None:
+    """Fetch the data from UCI and save it with readable column names, as notebook 01 does.
+    Used by the hosted game, which starts without a data folder."""
+    df = pd.read_csv(source).drop(columns="ID")
+    if df.shape != (30000, 24):
+        raise ValueError(f"Unexpected data from UCI: {df.shape}")
+    df.columns = RAW_FEATURES[:1] + SENSITIVE + RAW_FEATURES[1:] + [TARGET]
+    path.parent.mkdir(exist_ok=True)
+    part = path.with_suffix(".part")          # so a broken download never looks like a finished one
+    df.to_csv(part, index=False)
+    part.replace(path)
+
+
 def load_raw(path: Path = DATA_PATH) -> pd.DataFrame:
     if not Path(path).exists():
         raise FileNotFoundError(

@@ -5,7 +5,9 @@ Run from the repo root:  streamlit run app/streamlit_app.py
 Each level is one part of the project. Finishing a level's mission unlocks a badge and XP.
 All the real work happens in the credit_risk package; this file only draws the screens.
 """
+import sys
 import tempfile
+from importlib.util import find_spec
 from pathlib import Path
 
 import streamlit as st
@@ -27,19 +29,19 @@ from sklearn.model_selection import train_test_split  # noqa: E402
 from sklearn.pipeline import make_pipeline  # noqa: E402
 from sklearn.preprocessing import StandardScaler  # noqa: E402
 
+if find_spec("credit_risk") is None:      # the hosted copy does not install this repo as a package
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 from credit_risk import early_warning as ew  # noqa: E402
 from credit_risk import ethics, explain, fairness, letters, models, thin_file, vault_demo  # noqa: E402
 from credit_risk.data import (BILLS, DATA_PATH, FEATURES, PAY_STATUS, PAYMENTS, SENSITIVE, TARGET,  # noqa: E402
-                              clean, load_clean, readable_groups, split)
-
-if not DATA_PATH.exists():
-    st.error("data/credit.csv is missing. Run notebooks/01_data.ipynb first.")
-    st.stop()
-
+                              clean, download, load_clean, readable_groups, split)
 
 # ---------------- data and models (loaded once) ----------------
 @st.cache_resource(show_spinner="Training the models (first run only)...")
 def load_core():
+    if not DATA_PATH.exists():
+        download()
     df = load_clean()
     train, test = split(df)
     try:
@@ -81,9 +83,14 @@ def run_ethics_checks():
                 k_band=ethics.k_anonymity(full, band_age=True), mono=mono, di=di, eod=eod)
 
 
-core = load_core()
+try:
+    core = load_core()
+except (OSError, ValueError) as err:          # no internet, or UCI is down or has changed the file
+    print("Could not load the data:", err)
+    loading.error("The training data could not be loaded from UCI. Please reload this page in a few minutes.")
+    st.stop()
 loading.empty()
-level = ui.sidebar()
+level, player_slot = ui.sidebar()
 
 STATUS_CHOICES = {"Paid in full": -1, "Paid the minimum or part": 0, "1 month late": 1,
                   "2 months late": 2, "3 or more months late": 3}
@@ -100,7 +107,9 @@ def letter_block(reasons, cf, row, key: str):
     st.markdown("#### ✉️ The decline letter")
     c1, c2 = st.columns([1, 1])
     lang = c1.radio("Language", ["English", "हिन्दी (Hindi)"], horizontal=True, key=f"lang_{key}")
-    use_llm = c2.toggle("Write with Claude (needs ANTHROPIC_API_KEY)", value=False, key=f"llm_{key}")
+    # The hosted copy has no anthropic package, so visitors cannot run up an API bill
+    use_llm = find_spec("anthropic") is not None and c2.toggle(
+        "Write with Claude (needs ANTHROPIC_API_KEY)", value=False, key=f"llm_{key}")
     facts = letters.build_facts(reasons, cf, row, "hi" if lang.startswith("हिन्दी") else "en")
     out = letters.write_letter(facts, use_llm=use_llm)
     st.text_area("Letter", out["letter"], height=360, key=f"letter_{key}_{lang}_{use_llm}")
@@ -535,4 +544,4 @@ elif level == "vault":
                  "master key kept away from the files. Every file is tied to one lender and one name, so moving or "
                  "changing it makes it unreadable. SECURITY.md lists what is protected and what is not yet.")
 
-ui.player_card()   # drawn last so badges won during this run already show
+ui.player_card(player_slot)   # drawn last so badges won during this run already show

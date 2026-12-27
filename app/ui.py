@@ -35,10 +35,9 @@ BADGES = {
     "vault": ("🔐", "Vault keeper", "Try all four break-ins and see them blocked"),
 }
 XP_PER_BADGE = 100
+LENDER_REPORT_URL = "https://lender-model-report.vercel.app"
 RANKS = [(0, "Trainee"), (200, "Junior analyst"), (400, "Risk analyst"), (600, "Chief risk officer")]
 
-
-_player_slot = None   # sidebar container for the player card, set by sidebar()
 
 # ---------- game state ----------
 def init_state():
@@ -154,24 +153,25 @@ def signed_bars(values: pd.Series, up_label: str = "pushes risk up", down_label:
     st.altair_chart(chart, width="stretch")
 
 
-def sidebar() -> str:
+def sidebar():
     """Level picker, with an empty slot at the top for the player card (filled by player_card at the
-    end of the run, so badges won in this run already show)."""
+    end of the run, so badges won in this run already show). Returns the chosen level and the slot.
+    The slot is passed around, not kept in this module, because all visitors share the module."""
     with st.sidebar:
-        global _player_slot
-        _player_slot = st.container()
+        slot = st.container()
         st.divider()
         names = {k: f"{e}  {t}" for k, e, t in LEVELS}   # fixed labels, so the choice survives reruns
         choice = st.radio("Choose a level", list(names), format_func=names.get,
                           label_visibility="collapsed", key="level")
         st.divider()
         st.caption("UCI Taiwan credit data (2005) and synthetic UPI data. A learning project, not for real lending decisions.")
-    return choice
+        st.link_button("Check your own model", LENDER_REPORT_URL, icon="📊", width="stretch")
+    return choice, slot
 
 
-def player_card():
+def player_card(slot):
     """Player rank, XP bar and badge shelf, drawn into the slot sidebar() left at the top."""
-    with _player_slot:
+    with slot:
         name, nxt = rank()
         pct = 100 if nxt is None else int(100 * xp() / nxt)
         st.markdown(

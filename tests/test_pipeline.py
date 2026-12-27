@@ -117,3 +117,21 @@ def test_self_check_row_without_sensitive_columns():
            **{f"BILL_AMT{i}": 50000 for i in range(1, 7)}, **{f"PAY_AMT{i}": 5000 for i in range(1, 7)}}
     out = clean_(pd.DataFrame([row]))
     assert set(FEATURES) <= set(out.columns)
+
+
+def test_download_gives_the_same_columns_and_rejects_a_wrong_file(tmp_path, credit):
+    import pytest
+
+    from credit_risk.data import PAY_STATUS, RAW_FEATURES, TARGET as T, download, load_raw
+    rows = 30000
+    raw = pd.DataFrame({"ID": range(rows), **{f"X{i}": i for i in range(1, 24)}, "Y": 0})
+    raw.to_csv(tmp_path / "uci.csv", index=False)
+    download(tmp_path / "credit.csv", tmp_path / "uci.csv")
+    out = load_raw(tmp_path / "credit.csv").iloc[0]
+    # X1 limit, X2-X5 sex, education, marriage, age, X6-X11 status, X12-X17 bills, X18-X23 payments
+    assert [out["LIMIT_BAL"], out["SEX"], out["AGE"], out[PAY_STATUS[0]], out["BILL_AMT1"], out["PAY_AMT6"]] == [1, 2, 5, 6, 12, 23]
+    assert set(out.index) == set(RAW_FEATURES + SENSITIVE + [T])
+    raw.head(10).to_csv(tmp_path / "uci.csv", index=False)
+    with pytest.raises(ValueError):
+        download(tmp_path / "bad.csv", tmp_path / "uci.csv")
+    assert not (tmp_path / "bad.csv").exists()

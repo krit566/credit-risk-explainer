@@ -1,0 +1,9 @@
+# What the hosted game needs (Streamlit Community Cloud reads this file). Tested on Python 3.12.
+# To work on the whole project, install the requirements.txt in the repo root.
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+lightgbm==4.7.0
+shap==0.54.1
+cryptography==51.0.1

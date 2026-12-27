@@ -60,6 +60,12 @@ On macOS/Linux, activate with `source .venv/bin/activate`.
 
 The letters use Claude when an API key is available (`$env:ANTHROPIC_API_KEY="..."` in PowerShell, or `ant auth login`); without one, the template letter is used and everything else works the same. Set `CRX_LLM_MODEL` to change the model (default `claude-opus-5-5`).
 
+### Hosting the game
+
+It runs on [Streamlit Community Cloud](https://share.streamlit.io) from this repo: main file `app/streamlit_app.py`, Python 3.12.
+`app/requirements.txt` lists only what the game needs. On its first start it downloads the data from UCI and trains its models,
+which took about 20 seconds on a laptop. The hosted copy has no Claude option, so letters use the template.
+
 ## The lender model report
 
 **Live: https://lender-model-report.vercel.app**
