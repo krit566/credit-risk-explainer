@@ -3,7 +3,7 @@ import { Bars, CalibrationChart, ScoreChart } from "./charts";
 import { BadUpload, makeReport } from "./engine";
 import { cheapest, costAt, count, decisions, fairness, findings, guessMapping, headerOf, type Mapping, pct, plain, reasonsAt, type Report } from "./report";
 
-const GAME_URL = "https://krit566-credit-risk-explainer-appstreamlit-app-kpk2x9.streamlit.app";
+const GAME_URL = "https://credit-quest-krit566.streamlit.app";
 
 type Loaded = { file: File; columns: string[]; mapping: Mapping };
 

@@ -62,9 +62,9 @@ The letters use Claude when an API key is available (`$env:ANTHROPIC_API_KEY="..
 
 ### Hosting the game
 
-**Live: https://krit566-credit-risk-explainer-appstreamlit-app-kpk2x9.streamlit.app**
+**Live: https://credit-quest-krit566.streamlit.app**
 
-It runs on [Streamlit Community Cloud](https://share.streamlit.io) from this repo: main file `app/streamlit_app.py`, Python 3.12.
+It runs on [Streamlit Community Cloud](https://share.streamlit.io) from this repo: main file `app/streamlit_app.py`.
 `app/requirements.txt` lists only what the game needs. On its first start it downloads the data from UCI and trains its models,
 which took about 20 seconds on a laptop. The hosted copy has no Claude option, so letters use the template.
 
