@@ -62,6 +62,8 @@ The letters use Claude when an API key is available (`$env:ANTHROPIC_API_KEY="..
 
 ## The lender model report
 
+**Live: https://lender-model-report.vercel.app**
+
 A React screen for checking any credit model, not only the one in this project. It needs [Node.js](https://nodejs.org) 22 or newer.
 
 ```powershell
