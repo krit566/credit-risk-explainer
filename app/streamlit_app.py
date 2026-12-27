@@ -1,10 +1,13 @@
-"""Credit Quest: the credit risk explainer as a six-level game.
+"""Credit Quest: the credit risk explainer as a seven-level game.
 
 Run from the repo root:  streamlit run app/streamlit_app.py
 
 Each level is one part of the project. Finishing a level's mission unlocks a badge and XP.
 All the real work happens in the credit_risk package; this file only draws the screens.
 """
+import tempfile
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -15,7 +18,7 @@ from sklearn.preprocessing import StandardScaler
 
 import ui
 from credit_risk import early_warning as ew
-from credit_risk import ethics, explain, fairness, letters, models, thin_file
+from credit_risk import ethics, explain, fairness, letters, models, thin_file, vault_demo
 from credit_risk.data import (BILLS, DATA_PATH, FEATURES, PAY_STATUS, PAYMENTS, SENSITIVE, TARGET, clean,
                               load_clean, readable_groups, split)
 
@@ -105,7 +108,7 @@ def go_to(key: str):
 
 # =====================================================================
 if level == "start":
-    ui.hero("💜", "Credit Quest", "Six levels, one credit model. Learn how a bank decides, explains and stays fair.")
+    ui.hero("💜", "Credit Quest", "Seven levels, one credit model. Learn how a bank decides, explains and stays fair.")
     left, right = st.columns([3, 2])
     with left:
         st.markdown("### How to play")
@@ -461,5 +464,68 @@ elif level == "ethics":
 - **Data**: UCI Taiwan 2005, CC BY 4.0. **Use**: teaching only, not real lending.
 """)
         st.caption("Full write-up: ETHICS.md and MODEL_CARD.md in the repo. India context: RBI FREE-AI framework (2025), DPDP Rules 2025.")
+
+# =====================================================================
+elif level == "vault":
+    ui.hero("🔐", "Level 7 · Security lab", "Three lenders share one system. Try to break into each other's data.")
+    ui.mission("Try all four break-ins. Each one is really carried out on the locked files.",
+               "vault" in st.session_state.badges, "vault")
+    if "vaults" not in st.session_state:
+        with st.spinner("Locking each lender's customers in a separate vault..."):
+            folder = tempfile.TemporaryDirectory(prefix="credit-quest-")     # removed when the session ends
+            store, keys = vault_demo.set_up(Path(folder.name), core["train"])
+            st.session_state.vaults = dict(folder=folder, store=store, keys=keys, results={}, models={})
+    v = st.session_state.vaults
+    names = vault_demo.LENDERS
+    c1, c2 = st.columns(2)
+    me = c1.selectbox("You work at", list(names), format_func=names.get)
+    victim = c2.selectbox("You want to get into", [o for o in names if o != me], format_func=names.get)
+
+    st.markdown("### 🥷 Break-in attempts")
+    for (title, attack), col in zip(vault_demo.ATTACKS.items(), st.columns(len(vault_demo.ATTACKS))):
+        with col:
+            if st.button(title, key=f"attack_{attack.__name__}", width="stretch"):
+                v["results"][title] = (*attack(v["store"], v["keys"], me, victim), names[me], names[victim])
+            if title in v["results"]:
+                blocked, what, who, target = v["results"][title]
+                ui.card("🛑 Blocked" if blocked else "⚠️ Got in",
+                        f"<div>{what}</div><div class='muted'>{who} against {target}</div>", "good" if blocked else "bad")
+    if len(v["results"]) == len(vault_demo.ATTACKS) and all(r[0] for r in v["results"].values()):
+        ui.award("vault")
+
+    st.divider()
+    mine, theirs = v["store"].open(me, v["keys"][me]), v["store"].open(victim, v["keys"][victim])
+    a, b = st.columns(2)
+    with a:
+        st.markdown(f"### 👀 What you see in {names[me]}")
+        table = mine.get_table("customers")
+        st.dataframe(table[["LIMIT_BAL", "PAY_0", "BILL_AMT1", "PAY_AMT1"]].head(5), hide_index=True)
+        st.caption(f"{len(table):,} customers, opened with your own key.")
+    with b:
+        st.markdown(f"### 🧱 What you see in {names[victim]}")
+        st.code(theirs.path("customers").read_bytes()[:160].hex(" ", 2), language=None, wrap_lines=True)
+        st.caption("The same kind of table, but this is all a thief who copies the file gets.")
+
+    st.markdown(f"### 🧠 {names[me]}'s own model")
+    st.write("Each lender trains on its own customers only. The model is locked in the same vault.")
+    if st.button(f"Train {names[me]}'s model", type="primary"):
+        with st.spinner("Training..."):
+            booster = vault_demo.train_own_model(mine)
+            v["models"][me] = models.evaluate(core["test"][TARGET], booster.predict(core["test"][FEATURES]))["ROC-AUC"]
+    if v["models"]:
+        for (org, auc), col in zip(v["models"].items(), st.columns(len(names))):
+            col.metric(names[org], f"AUC {auc:.3f}", help="On the same 7,500 test customers, which no lender trained on")
+        full = models.evaluate(core["test"][TARGET], core["p"])["ROC-AUC"]
+        st.caption(f"For comparison, the main model trained on all 22,500 customers scores {full:.3f}.")
+
+    st.markdown(f"### 📜 {names[me]}'s audit log")
+    st.write("The log is sealed and has not been edited." if mine.audit.is_intact() else "⚠️ This log has been edited.")
+    log = pd.DataFrame(mine.audit.entries())[["time", "action", "allowed"]].iloc[::-1]
+    log["allowed"] = log["allowed"].map({True: "yes", False: "refused"})
+    st.dataframe(log.head(12), hide_index=True)
+    with st.expander("How this works"):
+        st.write("Each lender's files are encrypted with that lender's own key, and that key is itself encrypted with a "
+                 "master key kept away from the files. Every file is tied to one lender and one name, so moving or "
+                 "changing it makes it unreadable. SECURITY.md lists what is protected and what is not yet.")
 
 ui.player_card()   # drawn last so badges won during this run already show

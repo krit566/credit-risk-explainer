@@ -22,6 +22,7 @@ LEVELS = [
     ("radar", "📡", "Level 4 · Early-warning radar"),
     ("thinfile", "🌱", "Level 5 · Thin-file pioneer"),
     ("ethics", "🛡️", "Level 6 · Ethics council"),
+    ("vault", "🔐", "Level 7 · Security lab"),
 ]
 
 BADGES = {
@@ -31,6 +32,7 @@ BADGES = {
     "radar": ("📡", "Radar operator", "Spot which customer defaulted"),
     "thinfile": ("🌱", "Thin-file pioneer", "Get a no-history applicant approved"),
     "ethics": ("🛡️", "Ethics champion", "Run every ethics check"),
+    "vault": ("🔐", "Vault keeper", "Try all four break-ins and see them blocked"),
 }
 XP_PER_BADGE = 100
 RANKS = [(0, "Trainee"), (200, "Junior analyst"), (400, "Risk analyst"), (600, "Chief risk officer")]

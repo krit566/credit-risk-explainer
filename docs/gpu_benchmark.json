@@ -1,0 +1,27 @@
+{
+  "timing": [
+    {
+      "rows": 22500,
+      "cpu_s": 0.56,
+      "gpu_s": 0.56,
+      "gpu_speedup": 1.01
+    },
+    {
+      "rows": 200000,
+      "cpu_s": 3.43,
+      "gpu_s": 1.36,
+      "gpu_speedup": 2.53
+    },
+    {
+      "rows": 1000000,
+      "cpu_s": 17.01,
+      "gpu_s": 6.15,
+      "gpu_speedup": 2.77
+    }
+  ],
+  "auc": {
+    "xgboost_cpu": 0.7798,
+    "xgboost_gpu": 0.7791,
+    "lightgbm_current": 0.7789
+  }
+}

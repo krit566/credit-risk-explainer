@@ -1,0 +1,3 @@
+# Only for scripts/gpu_benchmark.py. Needs an NVIDIA GPU with a recent driver.
+-r requirements.txt
+xgboost>=3.0

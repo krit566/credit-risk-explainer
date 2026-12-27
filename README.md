@@ -14,7 +14,8 @@ Built on the [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/da
 | Early-warning watchlist | Using only April-June, flags October defaulters about 4 months ahead: **lift 2.6** in the riskiest 10% | `notebooks/06_early_warning.ipynb` |
 | Thin-file scoring | On **synthetic** UPI-style data, scores people with no credit history: at a 10% risk tolerance, approves ~60% of applicants a bank would reject today | `notebooks/07_thin_file.ipynb` |
 | Ethics checks | k-anonymity, proxy test, four-fifths and equalized-odds flags, monotonic-constraint test, LLM input and guardrail tests; 10 of 12 checks pass, 2 flagged and explained | `ETHICS.md`, `notebooks/08_ethics.ipynb` |
-| **Credit Quest** game dashboard | Six levels with missions, XP and badges: a credit self-check questionnaire, a risk-detective case, a fairness challenge, an early-warning mini-game, a thin-file applicant builder and a live ethics council | `app/streamlit_app.py` |
+| **Separate vault per organization** | Each lender's data and model are encrypted with that lender's own key; four break-in attempts are tested and blocked | `SECURITY.md`, `src/credit_risk/vault.py` |
+| **Credit Quest** game dashboard | Seven levels with missions, XP and badges: a credit self-check questionnaire, a risk-detective case, a fairness challenge, an early-warning mini-game, a thin-file applicant builder, a live ethics council and a security lab | `app/streamlit_app.py` |
 
 Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model features**. They are joined back only to audit outcomes.
 
@@ -30,6 +31,7 @@ Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model feat
 | 4 · Early-warning radar | Guess which of two "clean" customers defaults; browse the watchlist with trend sparklines | 📡 Radar operator |
 | 5 · Thin-file pioneer | Build a no-history applicant from UPI habits (synthetic) and get them approved | 🌱 Thin-file pioneer |
 | 6 · Ethics council | Run all ethics checks live; read the model card | 🛡️ Ethics champion |
+| 7 · Security lab | Work at one lender and try four ways to break into another's data | 🔐 Vault keeper |
 
 ![Level 1 self-check](docs/images/credit_quest_selfcheck.png)
 
@@ -69,10 +71,14 @@ src/credit_risk/
   early_warning.py  April-June features + trends, watchlist metrics
   thin_file.py      synthetic UPI-style data generator, approvals at a risk budget
   ethics.py         k-anonymity, proxy check, equalized odds, monotonic check
+  vault.py          one encrypted vault per organization, access keys, sealed audit log
+  vault_demo.py     three made-up lenders, their own models, and the break-in attempts
   train.py          trains and saves the models the dashboard uses
 notebooks/01-08     one notebook per step, each ends with its takeaways
 app/                Credit Quest dashboard (streamlit_app.py = levels, ui.py = mauve theme, XP and badges)
 .streamlit/         theme colours
+scripts/            gpu_benchmark.py: CPU against GPU training times
+SECURITY.md         what the vaults protect against, and what they do not yet
 ETHICS.md           the ethics checklist with results
 MODEL_CARD.md       what the model is for and where it fails
 tests/              pytest on a small fake dataset (no download needed)
@@ -85,6 +91,19 @@ tests/              pytest on a small fake dataset (no download needed)
 - **The LLM only words the letter.** The model decides, SHAP and the counterfactual choose the content, and `check_letter` rejects any letter that invents a number or mentions a protected attribute.
 - **Counterfactuals only use actions a customer can take**: paying on time for the next months, clearing the overdue amount, cutting the balance, paying more of the bill. Age, sex, education, marital status and credit limit are never changed.
 - **Thin-file data is synthetic** and labelled as such: it shows the method, not real-world accuracy.
+
+## Does a GPU help?
+
+Measured on an RTX 3050 laptop GPU with `scripts/gpu_benchmark.py` (XGBoost, 400 trees):
+
+| Training rows | CPU | GPU | GPU speed-up |
+|---|---|---|---|
+| 22,500 (the real training set) | 0.56 s | 0.56 s | none |
+| 200,000 | 3.43 s | 1.36 s | 2.5x |
+| 1,000,000 | 17.01 s | 6.15 s | 2.8x |
+
+The larger sets repeat the real rows with a little noise, so they show speed only. Accuracy is about the same either way
+(ROC-AUC 0.780 on CPU, 0.779 on GPU, 0.779 for the LightGBM model in use). To run it: `pip install -r requirements-gpu.txt`.
 
 ## Limitations
 
