@@ -3,6 +3,8 @@ import { Bars, CalibrationChart, ScoreChart } from "./charts";
 import { BadUpload, makeReport } from "./engine";
 import { cheapest, costAt, count, decisions, fairness, findings, guessMapping, headerOf, type Mapping, pct, plain, reasonsAt, type Report } from "./report";
 
+const GAME_URL = "https://krit566-credit-risk-explainer-appstreamlit-app-kpk2x9.streamlit.app";
+
 type Loaded = { file: File; columns: string[]; mapping: Mapping };
 
 export default function App() {
@@ -57,6 +59,9 @@ export default function App() {
         {loaded && !report && <Columns loaded={loaded} busy={busy} onChange={(mapping) => setLoaded({ ...loaded, mapping })} onMake={() => make(loaded)} />}
         {loaded && report && <ReportView r={report} name={loaded.file.name} />}
       </main>
+      <footer className="no-print">
+        New to credit models? <a href={GAME_URL} target="_blank" rel="noreferrer">Play Credit Quest</a>, a game about how a lender decides, explains and stays fair.
+      </footer>
     </>
   );
 }

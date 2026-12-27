@@ -12,6 +12,8 @@ h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1rem; }
 .muted, small { color: var(--ink-2); font-size: .9rem; }
 header { background: var(--mauve-dark); color: #fff; padding: 1.25rem max(1.25rem, calc((100vw - 1080px) / 2)); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 main { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; display: grid; gap: 1.25rem; }
+footer { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 2rem; color: var(--ink-2); font-size: .95rem; }
+a { color: var(--mauve); }
 main > *, .two > * { min-width: 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; display: grid; gap: .9rem; align-content: start; }
 .row, .title-row { display: flex; gap: .75rem 1rem; flex-wrap: wrap; }
