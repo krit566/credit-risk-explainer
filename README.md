@@ -15,6 +15,7 @@ Built on the [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/da
 | Thin-file scoring | On **synthetic** UPI-style data, scores people with no credit history: at a 10% risk tolerance, approves ~60% of applicants a bank would reject today | `notebooks/07_thin_file.ipynb` |
 | Ethics checks | k-anonymity, proxy test, four-fifths and equalized-odds flags, monotonic-constraint test, LLM input and guardrail tests; 10 of 12 checks pass, 2 flagged and explained | `ETHICS.md`, `notebooks/08_ethics.ipynb` |
 | **Separate vault per organization** | Each lender's data and model are encrypted with that lender's own key; four break-in attempts are tested and blocked | `SECURITY.md`, `src/credit_risk/vault.py` |
+| **Lender model report** (web) | Drop in a CSV of past customers with a risk score and see accuracy, fairness and decline reasons, with a cut-off you can drag. The file never leaves the browser | `web/` |
 | **Credit Quest** game dashboard | Seven levels with missions, XP and badges: a credit self-check questionnaire, a risk-detective case, a fairness challenge, an early-warning mini-game, a thin-file applicant builder, a live ethics council and a security lab | `app/streamlit_app.py` |
 
 Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model features**. They are joined back only to audit outcomes.
@@ -59,6 +60,21 @@ On macOS/Linux, activate with `source .venv/bin/activate`.
 
 The letters use Claude when an API key is available (`$env:ANTHROPIC_API_KEY="..."` in PowerShell, or `ant auth login`); without one, the template letter is used and everything else works the same. Set `CRX_LLM_MODEL` to change the model (default `claude-opus-5-5`).
 
+## The lender model report
+
+A React screen for checking any credit model, not only the one in this project. It needs [Node.js](https://nodejs.org) 22 or newer.
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+The file needs a column with what happened (1 did not pay, 0 paid) and one with the predicted risk (0 to 1). Columns for groups
+and decline reasons are optional. All of the calculation happens in the browser, so there is no server that could leak a
+lender's data. `src/credit_risk/report.py` does the same calculation in Python, and both sides are tested against one shared
+expected report. To host it, point Vercel at this repo with **Root Directory** set to `web`.
+
 ## How it is organised
 
 ```
@@ -73,10 +89,13 @@ src/credit_risk/
   ethics.py         k-anonymity, proxy check, equalized odds, monotonic check
   vault.py          one encrypted vault per organization, access keys, sealed audit log
   vault_demo.py     three made-up lenders, their own models, and the break-in attempts
+  report.py         the lender report calculation (reference version for web/src/engine.ts)
+  sample_scores.py  makes the sample file for the web screen
   train.py          trains and saves the models the dashboard uses
 notebooks/01-08     one notebook per step, each ends with its takeaways
 app/                Credit Quest dashboard (streamlit_app.py = levels, ui.py = mauve theme, XP and badges)
 .streamlit/         theme colours
+web/                the lender model report (React, TypeScript, Vite)
 scripts/            gpu_benchmark.py: CPU against GPU training times
 SECURITY.md         what the vaults protect against, and what they do not yet
 ETHICS.md           the ethics checklist with results

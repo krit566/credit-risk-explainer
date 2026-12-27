@@ -16,6 +16,13 @@ This is a learning project that has not had an outside security review. Do not p
 
 Each lender's model is trained only on its own customers and locked in its own vault.
 
+## The lender model report (`web/`)
+
+- The CSV is read and calculated inside the browser. It is not uploaded, stored or logged.
+- The site's Content-Security-Policy (`web/vercel.json`) stops the page from sending data to any other site.
+- Groups under 200 customers show only their size, and columns that look like IDs or free text are refused.
+- There are no accounts, so reports are not saved. Saving them would need the vaults above plus sign-in.
+
 ## What is not protected yet
 
 - **The master key.** The demo makes one in memory. A real system needs a key service such as AWS KMS or HashiCorp Vault,

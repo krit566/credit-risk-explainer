@@ -1,0 +1,2001 @@
+defaulted,risk_score,sex,age,reason_1,reason_2
+0,0.2,F,33,Late,
+0,0.1,F,45,Late,
+0,0.17,F,77,High use,Late
+0,0.03,F,59,Late,Late
+0,0.14,F,38,Late,
+0,0.26,F,47,High use,Late
+0,0.43,F,50,High use,
+0,0.24,F,73,Late,Late
+0,0.19,F,47,High use,
+0,0.11,F,60,Late,
+1,0.05,F,60,Late,Late
+0,0.17,F,48,High use,Late
+1,0.44,F,26,High use,
+1,0.35,F,43,High use,
+1,0.41,X,45,High use,Late
+0,0.1,M,70,High use,Late
+0,0.17,F,32,Late,
+1,0.31,M,70,Late,
+1,0.44,F,63,Late,
+1,0.22,F,43,High use,Late
+0,0.28,M,50,Late,Late
+0,0.38,F,79,High use,
+0,0.22,F,23,Late,Late
+0,0.25,M,46,Late,
+0,0.06,M,73,High use,Late
+0,0.15,M,20,High use,
+0,0.33,F,58,Late,Late
+0,0.16,M,44,High use,Late
+0,0.22,F,76,High use,Late
+0,0.28,M,41,High use,
+0,0.25,F,73,High use,
+0,0.09,M,60,Late,
+0,0.09,X,31,High use,
+0,0.15,F,66,Late,
+0,0.25,F,60,High use,Late
+1,0.49,M,69,High use,
+0,0.14,F,51,Late,
+0,0.12,F,34,Late,
+0,0.39,M,43,High use,
+0,0.35,F,77,Late,
+1,0.47,F,71,Late,Late
+1,0.36,F,20,Late,Late
+0,0.3,X,65,High use,Late
+0,0.15,F,71,High use,
+0,0.16,M,68,High use,
+0,0.2,F,31,High use,
+0,0.2,F,28,Late,
+0,0.3,F,24,Late,
+1,0.21,M,77,Late,
+0,0.16,F,58,High use,
+0,0.29,M,54,High use,
+1,0.32,F,24,Late,Late
+1,0.2,X,18,High use,
+1,0.12,M,77,High use,Late
+0,0.17,X,24,High use,Late
+1,0.42,F,76,Late,
+1,0.09,F,70,Late,
+0,0.18,M,33,Late,Late
+0,0.33,F,21,Late,Late
+1,0.52,F,64,Late,
+0,0.17,M,37,High use,Late
+0,0.31,M,27,High use,
+1,0.19,F,33,Late,Late
+0,0.21,M,49,Late,
+0,0.28,F,53,High use,Late
+0,0.03,F,19,High use,
+0,0.19,M,36,High use,
+0,0.35,F,58,Late,
+1,0.31,F,28,High use,
+0,0.13,F,60,Late,
+0,0.07,F,64,Late,
+0,0.12,M,78,Late,
+0,0.05,F,70,High use,
+1,0.54,F,54,Late,
+0,0.28,F,71,High use,Late
+0,0.26,F,71,Late,Late
+0,0.31,F,63,Late,
+0,0.18,F,60,High use,Late
+1,0.39,F,66,Late,Late
+0,0.32,M,77,Late,
+0,0.22,M,74,Late,Late
+0,0.29,M,25,High use,Late
+0,0.19,M,32,Late,Late
+0,0.06,F,45,Late,
+0,0.21,F,51,High use,Late
+0,0.23,F,25,Late,Late
+1,0.61,M,59,High use,
+0,0.21,F,22,High use,Late
+0,0.22,F,72,Late,
+0,0.25,F,75,Late,
+0,0.11,M,62,Late,Late
+1,0.11,M,60,Late,
+0,0.12,F,71,High use,Late
+0,0.56,X,74,High use,Late
+1,0.29,M,52,High use,
+0,0.13,M,51,Late,
+0,0.2,F,31,Late,
+1,0.34,M,51,Late,
+1,0.24,F,60,Late,Late
+0,0.26,F,65,Late,Late
+1,0.18,F,37,Late,Late
+0,0.2,F,39,High use,
+0,0.13,F,43,High use,Late
+0,0.21,F,55,High use,Late
+0,0.28,M,61,High use,Late
+0,0.1,F,30,High use,Late
+1,0.27,M,68,High use,
+0,0.11,M,20,Late,
+1,0.38,M,78,High use,Late
+0,0.24,F,39,High use,
+1,0.3,F,54,Late,
+0,0.08,M,19,Late,
+1,0.57,F,38,Late,
+0,0.36,M,39,Late,Late
+0,0.24,M,55,Late,Late
+0,0.07,M,47,Late,
+0,0.45,M,76,High use,
+0,0.08,M,79,Late,
+0,0.47,X,49,High use,Late
+0,0.1,M,69,Late,Late
+0,0.22,F,69,High use,
+0,0.29,F,46,High use,
+0,0.29,M,23,High use,Late
+1,0.36,M,69,High use,
+1,0.23,F,45,Late,
+0,0.13,M,69,Late,Late
+0,0.29,F,22,Late,Late
+0,0.3,M,74,Late,
+0,0.14,M,61,High use,
+0,0.15,F,46,High use,Late
+0,0.4,F,40,High use,
+1,0.5,M,44,Late,Late
+0,0.47,M,71,High use,Late
+0,0.24,F,23,Late,
+0,0.08,M,25,Late,
+0,0.29,M,67,Late,Late
+1,0.27,M,21,High use,
+0,0.14,M,74,Late,
+1,0.21,F,23,Late,
+0,0.39,M,30,Late,
+0,0.35,M,39,Late,
+1,0.31,M,71,High use,Late
+0,0.45,X,60,Late,
+0,0.23,F,42,High use,
+1,0.35,F,70,Late,
+0,0.24,F,55,High use,
+1,0.25,F,47,Late,Late
+0,0.37,F,70,Late,
+0,0.37,F,70,Late,
+1,0.46,F,43,Late,Late
+1,0.38,F,43,Late,Late
+1,0.17,F,35,Late,Late
+0,0.19,F,26,Late,
+0,0.05,F,40,Late,Late
+0,0.18,M,34,Late,Late
+0,0.11,M,74,High use,Late
+0,0.31,M,26,Late,
+0,0.21,M,54,Late,
+0,0.25,F,45,Late,
+0,0.32,F,71,Late,
+0,0.03,F,43,High use,Late
+0,0.49,F,70,Late,Late
+0,0.34,F,63,High use,
+0,0.11,M,70,High use,Late
+0,0.53,M,36,Late,
+0,0.29,M,57,High use,Late
+0,0.26,F,39,Late,
+0,0.05,M,58,Late,
+0,0.22,F,48,Late,Late
+0,0.1,F,46,High use,
+0,0.13,F,40,High use,Late
+0,0.52,M,44,High use,Late
+0,0.49,F,39,Late,Late
+1,0.52,M,47,Late,Late
+0,0.32,M,36,Late,
+0,0.36,F,79,Late,
+0,0.3,F,51,High use,
+1,0.26,F,57,Late,Late
+0,0.27,F,76,Late,
+0,0.3,X,66,Late,
+0,0.14,F,77,Late,
+0,0.14,X,55,High use,Late
+0,0.26,F,26,High use,
+0,0.23,F,41,Late,Late
+1,0.63,M,47,High use,
+1,0.25,M,48,High use,
+0,0.15,M,51,High use,
+0,0.03,M,20,Late,Late
+1,0.47,M,67,Late,
+0,0.44,M,75,Late,
+0,0.2,M,35,Late,
+1,0.27,M,70,High use,
+1,0.51,M,44,High use,Late
+0,0.19,F,73,Late,Late
+0,0.14,M,62,Late,
+0,0.21,F,42,High use,
+0,0.11,M,56,High use,
+0,0.08,M,36,High use,Late
+0,0.26,F,21,High use,
+0,0.14,X,30,High use,Late
+1,0.19,M,38,High use,
+0,0.11,F,29,High use,Late
+1,0.42,F,60,High use,
+0,0.19,M,60,High use,
+0,0.45,F,28,Late,
+0,0.17,M,44,High use,
+0,0.21,F,28,High use,
+0,0.12,M,47,High use,
+0,0.3,M,33,High use,
+0,0.12,M,32,High use,
+0,0.09,M,49,High use,Late
+0,0.42,M,51,High use,
+1,0.26,M,34,High use,Late
+0,0.16,X,65,High use,Late
+0,0.15,M,46,High use,Late
+1,0.17,F,24,Late,
+0,0.25,M,24,High use,
+0,0.23,F,67,High use,Late
+1,0.16,M,25,High use,Late
+0,0.18,F,53,Late,Late
+0,0.3,F,40,High use,
+0,0.37,F,70,High use,Late
+0,0.19,M,48,Late,
+1,0.34,M,46,High use,
+0,0.11,M,19,Late,Late
+1,0.39,F,50,Late,
+0,0.15,F,38,High use,Late
+0,0.2,F,55,High use,
+0,0.44,M,27,Late,
+0,0.23,M,63,High use,Late
+0,0.09,M,24,Late,Late
+0,0.28,F,73,High use,Late
+1,0.03,X,26,High use,
+0,0.19,M,74,High use,
+1,0.4,M,51,High use,
+1,0.47,M,67,High use,Late
+0,0.28,M,73,Late,
+1,0.18,M,22,Late,
+0,0.36,X,56,High use,Late
+0,0.34,F,18,High use,Late
+0,0.16,F,79,High use,Late
+0,0.25,X,61,High use,Late
+0,0.16,F,34,Late,
+1,0.16,F,27,Late,
+0,0.69,M,30,High use,Late
+0,0.32,M,67,Late,
+0,0.15,M,74,Late,Late
+0,0.05,F,74,High use,
+1,0.36,M,75,Late,
+1,0.18,F,52,Late,
+0,0.3,M,52,Late,
+0,0.26,M,76,High use,Late
+0,0.28,M,44,High use,
+0,0.13,M,50,Late,Late
+0,0.37,X,31,High use,
+0,0.11,M,24,Late,
+0,0.36,F,34,High use,Late
+0,0.18,M,68,Late,
+0,0.11,F,20,Late,Late
+1,0.54,F,66,Late,
+1,0.55,M,79,High use,
+0,0.2,M,41,High use,Late
+1,0.7,F,36,High use,Late
+1,0.49,F,65,High use,Late
+1,0.53,M,52,Late,Late
+0,0.08,M,30,High use,
+0,0.18,F,56,High use,Late
+1,0.21,F,29,High use,
+0,0.04,M,29,High use,
+0,0.11,F,53,High use,Late
+0,0.2,F,44,Late,Late
+0,0.25,F,42,Late,Late
+0,0.15,F,33,High use,
+0,0.35,F,59,High use,
+1,0.28,M,37,Late,
+0,0.37,M,52,High use,
+1,0.42,F,51,High use,Late
+0,0.13,M,64,High use,Late
+1,0.28,M,68,High use,
+0,0.29,F,54,High use,Late
+0,0.25,F,52,High use,Late
+1,0.24,F,58,High use,Late
+1,0.29,M,24,High use,
+0,0.27,F,34,Late,Late
+0,0.16,F,24,Late,Late
+1,0.21,M,47,High use,
+0,0.24,M,74,High use,Late
+0,0.15,M,72,Late,Late
+0,0.01,F,77,Late,Late
+1,0.29,F,31,Late,
+0,0.11,F,53,Late,
+1,0.52,F,41,Late,
+1,0.14,F,38,High use,
+0,0.42,M,70,High use,Late
+0,0.34,M,74,High use,
+0,0.29,M,35,Late,
+0,0.29,F,48,Late,
+0,0.14,F,58,Late,Late
+0,0.28,F,62,High use,
+1,0.08,M,32,High use,
+0,0.22,M,57,Late,Late
+0,0.03,M,51,High use,
+0,0.12,F,43,High use,
+0,0.15,F,21,Late,
+0,0.37,M,30,Late,
+1,0.21,F,53,High use,
+0,0.1,F,42,Late,
+0,0.32,X,42,High use,Late
+0,0.0,F,77,Late,
+1,0.27,F,57,Late,Late
+0,0.03,F,75,High use,Late
+0,0.08,F,66,Late,
+0,0.14,F,44,Late,Late
+0,0.12,M,23,High use,Late
+0,0.2,F,68,High use,
+0,0.38,F,26,High use,Late
+0,0.06,F,40,High use,Late
+0,0.07,M,64,Late,Late
+1,0.19,M,56,Late,
+1,0.14,M,59,High use,Late
+0,0.4,F,67,High use,Late
+0,0.11,M,78,Late,
+0,0.24,F,76,Late,
+1,0.16,M,55,High use,Late
+0,0.44,X,44,Late,Late
+0,0.12,M,22,High use,
+0,0.21,F,49,Late,
+0,0.15,F,65,Late,
+0,0.2,M,56,Late,Late
+1,0.3,F,65,High use,
+0,0.41,X,79,Late,
+0,0.46,M,72,Late,Late
+1,0.26,F,36,High use,Late
+0,0.15,F,70,Late,
+1,0.6,F,63,Late,
+0,0.25,X,23,Late,Late
+0,0.08,M,69,High use,
+0,0.02,F,50,Late,
+0,0.23,M,46,High use,
+1,0.36,F,53,High use,Late
+0,0.19,M,63,High use,Late
+0,0.27,F,78,Late,
+0,0.43,M,41,High use,
+0,0.02,M,37,High use,Late
+0,0.2,M,20,Late,Late
+0,0.25,F,52,High use,Late
+0,0.07,M,68,Late,Late
+0,0.59,F,18,High use,
+0,0.36,M,77,Late,Late
+0,0.09,M,63,High use,
+0,0.24,F,44,Late,
+0,0.34,M,35,Late,Late
+0,0.08,X,36,High use,
+1,0.1,F,68,High use,Late
+0,0.41,F,65,Late,
+0,0.21,M,21,Late,Late
+0,0.16,F,73,Late,Late
+0,0.12,M,36,High use,
+0,0.33,M,61,High use,
+1,0.45,M,54,High use,
+0,0.19,F,32,High use,Late
+0,0.29,F,43,High use,
+0,0.33,F,29,High use,Late
+1,0.19,M,71,High use,Late
+0,0.35,X,48,High use,
+0,0.02,M,23,High use,Late
+1,0.23,F,29,Late,
+0,0.17,M,51,High use,
+0,0.09,F,77,High use,
+1,0.18,M,19,Late,Late
+0,0.37,F,60,Late,
+1,0.27,M,26,Late,
+1,0.31,M,58,High use,Late
+0,0.04,F,20,Late,
+0,0.12,M,74,High use,Late
+1,0.34,M,60,Late,
+1,0.17,M,63,High use,
+0,0.26,M,66,Late,Late
+0,0.17,F,50,Late,
+0,0.32,F,48,Late,Late
+0,0.27,F,29,High use,
+1,0.39,M,29,High use,Late
+0,0.48,M,74,High use,
+0,0.2,M,77,High use,
+1,0.25,M,36,High use,Late
+0,0.07,F,68,Late,Late
+0,0.19,M,32,Late,
+0,0.04,F,22,Late,
+0,0.14,F,38,Late,Late
+0,0.16,F,50,High use,Late
+0,0.35,F,18,Late,Late
+1,0.28,F,57,Late,
+0,0.5,M,32,Late,
+0,0.14,F,69,High use,
+0,0.18,F,54,Late,
+0,0.1,M,70,Late,Late
+0,0.38,F,70,Late,
+0,0.11,F,77,High use,Late
+0,0.19,F,55,Late,Late
+0,0.1,M,24,High use,Late
+0,0.37,F,24,Late,Late
+1,0.34,M,67,Late,
+0,0.23,M,74,Late,
+0,0.09,M,40,High use,Late
+1,0.47,M,60,Late,Late
+0,0.04,M,78,Late,
+0,0.15,X,25,High use,Late
+0,0.22,M,41,High use,
+1,0.09,F,51,High use,Late
+0,0.13,F,35,Late,
+0,0.18,M,33,High use,
+1,0.71,M,23,High use,Late
+0,0.31,M,22,High use,Late
+0,0.04,F,25,Late,
+0,0.32,F,72,High use,
+1,0.51,F,59,Late,Late
+0,0.39,F,25,High use,Late
+0,0.03,M,62,High use,Late
+1,0.43,F,40,High use,Late
+0,0.17,M,69,Late,
+0,0.44,M,65,Late,
+1,0.22,F,64,Late,Late
+0,0.09,M,78,Late,Late
+0,0.1,M,40,High use,
+1,0.22,M,19,Late,Late
+1,0.81,M,63,Late,Late
+0,0.04,M,45,High use,Late
+1,0.3,F,27,High use,
+0,0.43,F,52,Late,
+1,0.31,F,61,Late,
+0,0.27,X,48,Late,
+0,0.34,F,63,Late,Late
+0,0.2,M,28,Late,Late
+1,0.12,M,45,Late,Late
+0,0.31,F,39,Late,Late
+0,0.29,F,49,High use,
+0,0.29,M,45,Late,
+1,0.45,M,66,High use,
+0,0.07,F,78,Late,
+1,0.51,M,64,High use,
+1,0.34,M,48,High use,Late
+0,0.1,M,37,High use,
+0,0.11,F,21,High use,Late
+0,0.22,F,20,High use,Late
+0,0.14,F,67,Late,Late
+0,0.35,M,39,High use,
+0,0.09,F,62,Late,
+0,0.32,M,44,Late,
+0,0.16,F,51,Late,
+0,0.07,F,45,Late,Late
+0,0.1,F,68,Late,Late
+0,0.03,F,22,Late,
+1,0.14,F,68,Late,
+0,0.33,F,79,Late,Late
+0,0.06,F,77,Late,Late
+0,0.35,F,61,Late,
+0,0.08,M,50,High use,
+0,0.37,F,60,Late,
+1,0.06,F,36,Late,Late
+0,0.39,F,63,High use,
+1,0.37,M,26,Late,
+0,0.39,F,28,High use,
+0,0.08,F,53,Late,
+0,0.14,M,59,Late,Late
+0,0.29,M,53,Late,Late
+0,0.32,F,29,Late,Late
+0,0.3,F,41,Late,
+0,0.05,M,37,High use,
+0,0.15,F,19,High use,Late
+0,0.04,M,55,Late,Late
+0,0.12,F,59,Late,Late
+0,0.04,F,60,High use,
+0,0.17,F,77,Late,
+0,0.25,M,39,Late,Late
+0,0.19,F,64,Late,Late
+1,0.66,F,21,High use,
+0,0.14,M,23,Late,
+0,0.08,M,74,Late,
+1,0.12,M,57,High use,
+0,0.16,F,69,High use,
+0,0.29,M,71,Late,
+1,0.2,M,47,Late,Late
+0,0.44,F,21,Late,Late
+0,0.42,F,76,High use,
+1,0.42,M,44,Late,Late
+0,0.09,M,70,Late,
+0,0.14,X,76,High use,Late
+0,0.09,F,25,Late,
+1,0.45,F,34,High use,
+0,0.06,F,18,High use,Late
+0,0.11,M,41,High use,Late
+0,0.19,F,48,High use,Late
+1,0.19,M,59,High use,
+0,0.29,F,28,Late,Late
+0,0.2,F,74,Late,Late
+1,0.08,M,46,Late,Late
+0,0.08,M,28,High use,Late
+0,0.19,F,41,High use,Late
+0,0.03,M,65,Late,Late
+1,0.29,M,48,Late,
+0,0.21,F,31,High use,
+0,0.17,F,60,Late,
+0,0.13,M,55,Late,
+1,0.2,F,55,Late,Late
+0,0.04,F,20,High use,Late
+0,0.08,F,57,Late,Late
+1,0.21,F,67,High use,Late
+0,0.03,F,31,Late,Late
+0,0.11,F,35,Late,Late
+0,0.34,M,72,High use,
+0,0.14,F,77,High use,Late
+0,0.16,M,24,Late,
+0,0.17,M,68,Late,
+1,0.16,M,22,High use,Late
+1,0.32,F,69,High use,Late
+0,0.38,F,73,Late,
+0,0.26,F,33,Late,
+0,0.18,F,22,Late,
+0,0.35,M,77,Late,Late
+0,0.15,M,68,High use,
+0,0.29,M,18,High use,
+0,0.37,X,35,High use,
+0,0.3,F,25,Late,Late
+1,0.24,M,72,High use,Late
+0,0.2,M,55,High use,Late
+0,0.42,M,28,High use,Late
+0,0.08,F,51,High use,Late
+0,0.14,M,60,High use,
+0,0.09,M,45,Late,Late
+0,0.44,X,76,High use,
+0,0.06,F,66,High use,
+0,0.11,F,56,Late,
+0,0.16,M,54,High use,
+1,0.32,F,18,High use,
+0,0.08,M,24,Late,
+1,0.55,M,44,High use,
+0,0.21,F,49,Late,Late
+0,0.13,X,41,High use,Late
+0,0.2,F,27,High use,
+0,0.09,F,69,High use,
+0,0.13,M,52,Late,
+0,0.13,M,55,High use,
+0,0.39,F,60,High use,
+0,0.21,F,50,High use,
+0,0.03,F,79,High use,
+0,0.29,M,45,High use,Late
+0,0.17,F,61,High use,
+1,0.49,F,32,High use,Late
+0,0.3,M,21,High use,
+0,0.34,F,38,High use,Late
+0,0.53,M,71,Late,
+0,0.44,F,60,High use,
+0,0.22,F,27,Late,Late
+0,0.12,F,48,High use,
+0,0.18,M,63,High use,
+1,0.25,M,48,High use,Late
+0,0.23,F,70,High use,Late
+0,0.17,M,70,Late,
+0,0.28,X,36,Late,
+0,0.11,M,56,Late,Late
+1,0.46,X,43,Late,Late
+0,0.25,F,67,Late,Late
+0,0.11,M,75,High use,
+0,0.03,M,70,High use,
+1,0.41,F,74,Late,
+1,0.47,F,59,High use,Late
+0,0.24,F,71,Late,Late
+0,0.48,M,39,High use,
+0,0.15,F,73,Late,Late
+1,0.13,M,78,Late,Late
+0,0.11,M,30,High use,Late
+0,0.34,M,74,Late,Late
+0,0.16,M,39,High use,Late
+0,0.06,F,59,High use,Late
+0,0.26,F,30,High use,Late
+1,0.14,F,78,Late,Late
+0,0.1,M,49,High use,Late
+0,0.09,M,77,High use,
+0,0.12,M,41,Late,Late
+0,0.06,F,21,Late,Late
+1,0.23,X,45,Late,Late
+0,0.14,F,73,Late,Late
+0,0.16,F,66,High use,Late
+0,0.11,M,42,Late,Late
+1,0.66,M,72,High use,
+0,0.33,F,76,Late,Late
+1,0.25,F,42,High use,Late
+0,0.26,M,29,High use,Late
+0,0.24,F,50,High use,Late
+0,0.08,F,29,High use,
+0,0.2,M,49,Late,Late
+1,0.31,M,52,Late,
+0,0.28,F,70,Late,Late
+1,0.11,M,44,Late,
+0,0.37,M,60,High use,Late
+0,0.66,M,66,Late,
+0,0.24,M,52,High use,
+1,0.11,F,19,High use,Late
+1,0.45,F,41,High use,
+1,0.16,M,43,High use,Late
+1,0.38,F,25,Late,Late
+1,0.5,F,71,High use,Late
+0,0.07,M,22,High use,Late
+0,0.1,F,20,Late,Late
+0,0.4,F,53,Late,
+0,0.09,M,18,Late,Late
+0,0.29,M,55,High use,
+0,0.08,X,76,Late,Late
+0,0.21,F,35,Late,
+0,0.27,F,47,Late,
+0,0.33,M,23,Late,Late
+0,0.43,F,76,Late,Late
+0,0.13,M,24,High use,
+0,0.23,F,49,High use,
+1,0.24,X,64,Late,Late
+1,0.38,F,51,Late,Late
+1,0.26,F,44,Late,Late
+0,0.17,M,67,Late,Late
+0,0.12,M,57,Late,
+0,0.2,F,41,High use,Late
+0,0.15,F,47,Late,
+0,0.17,X,46,Late,
+1,0.31,F,19,High use,Late
+0,0.13,X,33,Late,
+0,0.12,F,58,Late,
+1,0.26,M,66,High use,Late
+0,0.32,M,64,Late,
+0,0.06,F,59,High use,
+0,0.22,M,30,Late,
+0,0.04,M,37,High use,
+1,0.22,F,79,High use,Late
+0,0.03,M,30,Late,
+1,0.5,M,72,High use,Late
+0,0.23,F,71,High use,Late
+1,0.15,F,36,Late,
+1,0.08,M,52,Late,Late
+0,0.36,M,55,Late,
+0,0.06,F,34,Late,
+1,0.71,F,38,High use,
+0,0.25,M,39,Late,Late
+1,0.38,F,46,Late,Late
+0,0.09,F,23,High use,
+0,0.33,F,51,High use,Late
+1,0.35,F,60,Late,Late
+0,0.24,F,40,High use,
+0,0.23,F,58,Late,Late
+0,0.16,F,26,High use,Late
+0,0.38,F,43,High use,Late
+0,0.18,F,63,Late,Late
+0,0.21,M,50,High use,Late
+1,0.23,M,36,Late,
+0,0.24,X,70,High use,Late
+0,0.46,F,77,High use,Late
+0,0.02,X,35,Late,
+1,0.23,F,60,High use,Late
+1,0.38,M,40,Late,Late
+0,0.21,F,74,High use,Late
+0,0.25,M,20,High use,Late
+0,0.26,F,23,High use,
+0,0.26,F,62,Late,Late
+0,0.09,M,29,Late,Late
+0,0.53,F,45,Late,
+0,0.2,M,67,Late,
+0,0.31,X,61,Late,
+0,0.2,F,52,Late,Late
+0,0.12,M,34,Late,Late
+0,0.13,F,33,High use,Late
+1,0.08,M,71,Late,Late
+0,0.47,F,46,Late,
+1,0.36,F,42,Late,Late
+0,0.1,M,51,High use,Late
+0,0.28,M,74,Late,
+0,0.26,F,29,High use,Late
+0,0.12,F,45,Late,
+0,0.35,M,73,Late,
+0,0.14,M,39,High use,Late
+0,0.15,F,63,Late,Late
+0,0.65,M,54,High use,Late
+0,0.22,F,58,Late,Late
+0,0.12,F,56,Late,
+0,0.25,M,65,Late,
+1,0.27,F,26,High use,Late
+0,0.29,F,34,High use,
+0,0.1,F,64,Late,Late
+0,0.11,F,58,High use,
+0,0.3,F,29,High use,
+0,0.15,F,73,Late,
+0,0.2,M,70,Late,
+0,0.23,F,32,Late,
+0,0.11,M,22,Late,Late
+0,0.37,M,27,High use,
+0,0.26,F,23,High use,
+0,0.13,F,35,High use,
+1,0.41,F,28,Late,
+0,0.13,F,33,High use,
+0,0.03,M,68,Late,Late
+0,0.4,X,78,Late,Late
+0,0.15,M,72,Late,Late
+1,0.52,M,75,High use,Late
+0,0.15,F,29,High use,
+0,0.24,F,75,High use,
+0,0.41,F,40,Late,
+0,0.12,F,45,High use,
+0,0.39,F,60,Late,
+0,0.24,F,21,Late,Late
+1,0.29,F,45,Late,Late
+0,0.09,F,67,High use,Late
+1,0.47,F,71,High use,Late
+1,0.18,M,25,Late,
+0,0.36,F,34,Late,
+0,0.22,X,45,Late,Late
+1,0.38,F,56,Late,
+0,0.28,M,61,High use,
+0,0.21,F,64,High use,
+0,0.19,F,45,Late,
+0,0.22,M,55,Late,Late
+0,0.45,M,45,Late,Late
+0,0.17,F,74,High use,
+0,0.27,M,52,Late,Late
+0,0.14,F,24,Late,Late
+0,0.35,M,49,High use,Late
+0,0.05,M,64,High use,
+0,0.22,F,41,Late,
+0,0.14,F,63,Late,
+1,0.33,F,44,High use,
+1,0.26,M,32,High use,Late
+0,0.59,F,32,Late,Late
+0,0.32,F,70,High use,Late
+0,0.1,M,54,Late,Late
+0,0.27,M,71,High use,Late
+0,0.12,F,33,High use,Late
+1,0.37,M,76,Late,Late
+0,0.2,F,24,High use,Late
+0,0.05,F,78,High use,Late
+1,0.14,M,69,High use,
+0,0.26,M,22,Late,
+1,0.26,M,28,Late,Late
+1,0.28,X,79,High use,
+1,0.16,F,67,High use,
+0,0.22,F,32,Late,Late
+0,0.24,M,25,Late,
+0,0.14,F,58,High use,Late
+0,0.35,M,70,Late,Late
+0,0.11,F,53,Late,
+0,0.26,X,23,High use,Late
+0,0.1,M,18,High use,
+0,0.26,M,38,Late,
+0,0.09,M,61,High use,
+1,0.56,F,76,High use,
+0,0.61,M,44,Late,
+0,0.28,F,69,Late,Late
+0,0.23,M,26,High use,
+0,0.32,F,49,High use,
+0,0.27,F,19,High use,Late
+1,0.3,F,68,Late,Late
+0,0.1,M,69,Late,Late
+0,0.21,F,51,Late,
+0,0.31,F,41,Late,
+1,0.17,F,79,High use,Late
+0,0.15,F,23,Late,Late
+0,0.16,F,45,Late,Late
+0,0.25,M,77,High use,Late
+0,0.22,F,35,High use,Late
+0,0.05,F,73,Late,
+0,0.29,M,57,High use,
+0,0.19,F,53,High use,Late
+0,0.32,F,30,Late,
+0,0.16,F,69,High use,Late
+0,0.07,M,20,Late,Late
+1,0.21,X,24,Late,
+0,0.32,F,67,High use,Late
+1,0.59,M,57,High use,
+0,0.31,F,65,Late,Late
+0,0.03,F,72,Late,Late
+0,0.29,M,72,High use,Late
+0,0.1,M,73,Late,
+0,0.05,M,61,Late,
+0,0.03,F,67,Late,
+0,0.73,F,18,High use,
+0,0.45,M,28,Late,
+0,0.27,M,32,Late,
+0,0.03,F,18,High use,Late
+0,0.17,F,24,High use,Late
+0,0.54,M,30,High use,Late
+0,0.18,F,34,High use,
+1,0.3,M,45,Late,
+0,0.16,F,35,Late,
+1,0.54,F,42,Late,Late
+0,0.33,M,73,High use,Late
+1,0.17,M,18,High use,Late
+1,0.19,M,60,High use,Late
+0,0.02,M,57,Late,
+0,0.41,X,63,High use,Late
+0,0.14,F,68,Late,
+1,0.16,M,64,High use,
+0,0.15,M,59,Late,
+0,0.12,F,47,Late,Late
+0,0.25,F,48,Late,Late
+1,0.46,F,56,High use,Late
+0,0.33,M,50,High use,Late
+1,0.27,F,38,High use,
+1,0.41,F,57,Late,Late
+0,0.13,M,58,Late,Late
+1,0.39,F,39,High use,Late
+0,0.26,F,56,Late,Late
+0,0.24,M,48,High use,
+0,0.14,M,35,High use,
+0,0.07,X,33,High use,
+0,0.08,F,52,Late,Late
+1,0.23,F,20,High use,
+0,0.2,F,65,Late,Late
+0,0.19,M,65,High use,
+0,0.23,M,79,Late,Late
+0,0.16,F,67,Late,
+0,0.15,F,22,High use,
+0,0.58,F,67,High use,
+0,0.01,X,28,High use,
+0,0.33,M,47,Late,
+1,0.14,F,29,High use,
+0,0.05,F,74,High use,
+0,0.1,F,55,High use,Late
+1,0.22,F,21,High use,Late
+0,0.34,F,23,High use,Late
+0,0.17,M,62,High use,Late
+0,0.06,F,52,High use,Late
+0,0.33,M,52,Late,
+0,0.17,F,78,High use,
+0,0.37,M,59,High use,Late
+1,0.38,M,44,Late,Late
+0,0.45,F,53,High use,Late
+1,0.21,F,74,High use,Late
+1,0.61,F,55,Late,
+0,0.35,F,52,Late,
+0,0.09,F,77,Late,Late
+0,0.29,M,61,Late,Late
+1,0.19,F,18,High use,Late
+0,0.1,F,72,Late,Late
+0,0.05,M,45,Late,
+0,0.2,M,26,High use,
+1,0.4,M,58,Late,Late
+0,0.23,F,59,High use,
+0,0.05,F,55,High use,Late
+0,0.36,M,42,Late,Late
+0,0.18,F,60,Late,
+1,0.7,M,36,Late,
+0,0.06,F,67,Late,
+0,0.11,M,29,Late,
+0,0.05,F,59,Late,Late
+0,0.06,F,48,Late,
+1,0.47,F,72,High use,
+1,0.2,X,37,High use,Late
+0,0.2,M,36,Late,Late
+0,0.09,F,34,Late,Late
+0,0.23,M,34,Late,Late
+0,0.13,M,36,Late,
+0,0.04,M,43,High use,
+0,0.05,F,79,High use,Late
+0,0.04,M,52,High use,Late
+0,0.31,F,71,Late,
+0,0.24,F,59,Late,Late
+0,0.31,M,77,High use,Late
+0,0.16,F,59,Late,Late
+0,0.18,F,52,Late,Late
+1,0.26,M,32,Late,
+0,0.35,F,65,Late,Late
+1,0.34,F,50,Late,Late
+0,0.21,F,50,Late,
+0,0.16,F,79,High use,
+0,0.08,M,75,High use,Late
+0,0.3,F,75,High use,Late
+0,0.22,M,33,Late,Late
+0,0.35,F,35,High use,Late
+0,0.25,M,35,High use,Late
+0,0.12,F,76,High use,Late
+0,0.09,M,34,High use,
+0,0.09,F,53,Late,Late
+0,0.11,F,75,High use,
+0,0.22,F,33,High use,
+0,0.22,M,55,High use,
+0,0.12,F,57,Late,Late
+0,0.43,M,46,Late,Late
+0,0.15,F,68,Late,
+0,0.52,M,43,High use,
+0,0.24,M,64,Late,
+0,0.13,F,42,Late,
+0,0.35,X,65,High use,
+0,0.06,M,57,High use,
+0,0.12,M,58,Late,
+0,0.17,F,18,Late,
+0,0.21,F,68,Late,Late
+0,0.16,M,26,High use,Late
+0,0.08,F,23,High use,Late
+0,0.25,M,20,Late,Late
+0,0.17,F,58,High use,Late
+0,0.23,M,39,Late,Late
+1,0.32,X,23,Late,Late
+1,0.33,F,40,High use,Late
+1,0.68,M,39,Late,
+1,0.25,M,71,High use,Late
+0,0.32,F,76,High use,Late
+0,0.13,M,68,Late,Late
+0,0.22,F,35,Late,Late
+1,0.36,F,26,Late,
+0,0.14,X,43,High use,
+0,0.39,M,36,High use,Late
+0,0.38,F,73,High use,Late
+1,0.31,F,67,Late,Late
+0,0.08,F,76,Late,
+0,0.18,M,69,Late,Late
+0,0.24,F,35,High use,Late
+0,0.09,M,45,High use,
+0,0.03,F,60,High use,
+0,0.17,F,63,High use,
+0,0.41,F,26,Late,Late
+1,0.35,M,71,Late,Late
+0,0.13,M,65,High use,Late
+0,0.13,M,70,Late,Late
+0,0.23,F,58,High use,
+0,0.32,M,79,High use,Late
+0,0.16,M,63,High use,
+0,0.31,M,54,Late,
+0,0.05,M,40,Late,
+0,0.43,M,52,Late,Late
+0,0.03,F,48,High use,Late
+0,0.14,F,72,Late,Late
+0,0.28,F,25,Late,Late
+0,0.36,M,36,High use,
+0,0.11,M,36,Late,Late
+0,0.16,M,55,Late,Late
+0,0.32,F,30,High use,
+0,0.27,F,27,High use,Late
+0,0.08,X,69,Late,Late
+0,0.29,F,68,High use,Late
+0,0.26,F,29,Late,
+0,0.33,M,56,High use,Late
+0,0.09,X,34,Late,Late
+0,0.18,F,38,High use,
+0,0.23,F,74,Late,
+1,0.28,M,70,High use,
+0,0.13,F,71,High use,Late
+0,0.29,M,51,Late,
+0,0.39,F,78,Late,
+1,0.22,M,74,Late,Late
+1,0.07,F,46,High use,
+0,0.06,M,70,Late,
+0,0.45,F,65,Late,
+1,0.26,F,64,High use,Late
+0,0.23,M,52,High use,
+0,0.28,F,35,Late,Late
+1,0.38,F,43,High use,
+0,0.13,M,43,High use,
+0,0.25,F,36,High use,Late
+0,0.12,M,78,High use,Late
+0,0.11,F,60,Late,
+0,0.31,X,31,Late,Late
+1,0.13,F,54,Late,
+0,0.31,M,20,Late,Late
+0,0.14,M,56,High use,
+1,0.15,F,39,High use,Late
+0,0.26,F,59,High use,
+0,0.18,M,23,High use,Late
+0,0.21,X,30,Late,
+1,0.33,M,75,Late,Late
+0,0.16,M,30,Late,Late
+0,0.05,F,78,Late,
+0,0.18,X,75,Late,
+0,0.2,F,77,High use,
+0,0.31,M,57,Late,Late
+0,0.16,M,46,High use,
+0,0.34,F,30,Late,
+1,0.43,X,68,Late,Late
+0,0.26,M,53,Late,Late
+0,0.31,F,40,High use,Late
+0,0.16,X,70,High use,Late
+1,0.36,F,21,High use,
+0,0.35,F,69,Late,Late
+0,0.35,M,78,Late,Late
+0,0.28,F,27,Late,Late
+0,0.16,F,53,High use,
+0,0.22,F,35,Late,Late
+0,0.45,M,62,Late,
+1,0.22,F,52,Late,
+0,0.26,M,56,Late,
+0,0.1,M,60,Late,
+1,0.49,M,74,Late,
+1,0.48,F,19,Late,Late
+0,0.43,F,29,High use,Late
+1,0.41,M,27,Late,Late
+0,0.12,M,32,Late,Late
+0,0.15,M,44,Late,
+1,0.09,M,56,High use,Late
+0,0.12,M,68,Late,
+1,0.1,M,68,Late,Late
+1,0.39,F,60,Late,Late
+1,0.52,M,56,High use,Late
+0,0.09,F,46,Late,Late
+0,0.07,M,52,Late,Late
+0,0.06,M,66,Late,
+0,0.48,F,20,High use,
+0,0.37,F,50,High use,Late
+0,0.14,F,73,High use,
+0,0.36,F,25,Late,Late
+0,0.45,M,29,Late,
+0,0.44,M,47,High use,Late
+1,0.25,F,26,Late,Late
+0,0.43,F,18,High use,Late
+1,0.5,F,56,High use,Late
+0,0.02,F,76,High use,
+1,0.14,M,29,High use,
+0,0.26,F,30,Late,Late
+0,0.24,M,51,Late,Late
+0,0.34,M,39,High use,Late
+0,0.16,F,78,Late,Late
+0,0.16,F,50,High use,
+0,0.06,M,36,Late,Late
+0,0.2,M,19,High use,Late
+0,0.21,M,51,High use,Late
+0,0.21,M,66,Late,
+0,0.14,M,53,Late,
+1,0.31,M,68,High use,Late
+0,0.36,M,60,Late,Late
+0,0.15,M,50,High use,Late
+0,0.42,F,67,High use,Late
+0,0.07,M,32,Late,Late
+0,0.45,M,48,Late,Late
+0,0.02,F,18,Late,
+1,0.48,M,70,Late,
+1,0.26,F,65,High use,
+1,0.15,F,33,High use,
+0,0.12,F,66,Late,Late
+0,0.27,F,53,High use,Late
+1,0.09,M,50,Late,
+0,0.18,M,42,Late,Late
+0,0.6,M,19,Late,Late
+0,0.54,F,74,High use,
+0,0.25,F,50,High use,
+0,0.34,F,58,Late,Late
+0,0.32,M,30,Late,Late
+0,0.04,M,45,High use,
+0,0.3,F,26,Late,
+1,0.56,F,33,High use,Late
+0,0.12,F,45,High use,
+0,0.44,M,59,High use,
+0,0.09,M,30,High use,
+0,0.6,M,22,High use,
+0,0.24,F,42,High use,Late
+0,0.47,M,55,High use,
+0,0.24,M,42,Late,
+1,0.59,F,38,Late,Late
+0,0.13,F,34,Late,Late
+0,0.33,M,53,Late,
+0,0.25,X,79,Late,Late
+0,0.11,M,56,Late,Late
+0,0.12,M,54,High use,
+0,0.36,M,29,High use,
+0,0.06,M,73,Late,Late
+0,0.02,F,75,Late,
+1,0.59,M,79,High use,
+0,0.16,F,37,High use,
+0,0.16,M,64,High use,Late
+0,0.15,M,46,Late,Late
+0,0.21,F,25,Late,Late
+1,0.48,F,58,High use,Late
+0,0.21,M,32,High use,Late
+0,0.11,M,28,High use,
+0,0.14,F,65,Late,Late
+0,0.13,F,50,Late,Late
+1,0.6,F,64,High use,
+0,0.03,F,54,Late,
+0,0.22,X,23,Late,Late
+0,0.22,F,27,Late,Late
+0,0.24,F,19,High use,Late
+0,0.17,F,77,Late,Late
+0,0.17,F,63,Late,Late
+0,0.08,M,48,High use,
+1,0.29,M,36,Late,Late
+0,0.36,F,51,Late,Late
+0,0.29,M,30,Late,
+1,0.7,M,46,High use,Late
+0,0.12,F,77,Late,
+0,0.29,M,55,Late,Late
+0,0.31,M,33,High use,
+1,0.3,X,27,Late,Late
+0,0.28,M,36,High use,
+1,0.43,M,45,Late,Late
+1,0.23,F,54,High use,Late
+0,0.55,F,67,Late,Late
+1,0.55,M,30,High use,
+0,0.21,M,21,High use,
+0,0.26,F,34,Late,Late
+0,0.2,M,38,High use,Late
+0,0.1,F,77,Late,Late
+0,0.31,F,54,Late,
+1,0.26,M,42,Late,
+0,0.38,F,49,Late,Late
+1,0.14,F,61,High use,
+0,0.26,F,31,Late,Late
+0,0.28,M,40,Late,
+1,0.19,F,50,High use,Late
+0,0.14,M,34,Late,
+0,0.1,M,64,Late,
+0,0.16,M,49,High use,
+1,0.5,M,78,Late,Late
+1,0.7,M,49,High use,Late
+0,0.23,F,45,High use,Late
+1,0.16,M,60,High use,
+0,0.06,M,33,Late,
+0,0.34,M,65,Late,Late
+0,0.41,F,43,High use,
+0,0.28,M,70,High use,Late
+1,0.18,F,44,Late,
+0,0.2,M,69,Late,Late
+1,0.41,F,34,High use,
+0,0.08,F,47,High use,
+1,0.22,F,57,High use,
+0,0.24,F,50,Late,Late
+1,0.08,X,24,High use,Late
+1,0.03,M,49,High use,
+0,0.34,F,65,High use,
+0,0.15,F,51,High use,Late
+0,0.28,M,22,High use,Late
+0,0.09,F,45,High use,
+0,0.31,F,60,Late,Late
+0,0.1,M,44,Late,
+1,0.61,M,26,High use,
+0,0.32,M,78,Late,
+0,0.23,F,70,High use,
+0,0.05,M,42,Late,
+0,0.59,F,61,High use,
+0,0.23,M,59,High use,
+0,0.23,F,51,Late,
+0,0.24,F,73,High use,
+0,0.36,F,75,High use,Late
+0,0.15,F,71,High use,Late
+1,0.51,M,60,Late,Late
+0,0.15,M,65,Late,Late
+0,0.02,M,79,Late,Late
+0,0.41,F,31,Late,Late
+0,0.1,M,55,High use,
+0,0.16,F,75,Late,Late
+0,0.09,F,63,Late,Late
+1,0.19,M,37,High use,Late
+0,0.25,M,62,Late,
+1,0.39,F,77,High use,
+0,0.09,M,55,High use,Late
+0,0.23,M,38,High use,Late
+1,0.29,M,30,Late,Late
+1,0.45,M,50,Late,
+1,0.41,M,76,High use,
+0,0.05,M,41,Late,Late
+0,0.16,F,38,Late,Late
+0,0.29,F,57,High use,
+0,0.22,M,44,High use,
+0,0.2,M,76,Late,
+1,0.45,F,40,High use,
+0,0.27,M,58,Late,Late
+1,0.73,F,52,Late,
+0,0.2,F,31,High use,Late
+0,0.16,F,65,Late,
+1,0.32,F,29,Late,Late
+1,0.34,F,51,High use,
+1,0.18,M,75,Late,
+0,0.21,M,37,Late,Late
+0,0.33,F,35,High use,
+1,0.29,F,30,Late,Late
+0,0.34,F,51,Late,
+1,0.42,M,23,Late,Late
+0,0.27,F,41,High use,
+0,0.04,M,64,Late,
+1,0.38,F,40,Late,
+0,0.06,F,70,Late,Late
+1,0.44,F,70,Late,
+0,0.43,M,39,High use,Late
+0,0.19,F,64,Late,Late
+0,0.17,F,32,Late,Late
+0,0.04,F,60,Late,
+0,0.07,F,37,High use,Late
+0,0.25,M,20,Late,
+1,0.26,M,66,Late,Late
+0,0.06,F,28,High use,
+0,0.43,M,35,Late,
+0,0.51,M,40,Late,
+0,0.13,F,65,High use,
+1,0.36,F,40,Late,
+0,0.18,F,52,Late,
+1,0.31,F,42,Late,Late
+1,0.27,F,73,Late,Late
+0,0.1,F,56,Late,Late
+1,0.27,M,78,High use,Late
+1,0.55,M,76,High use,
+0,0.11,F,46,High use,
+0,0.3,M,67,High use,Late
+1,0.34,F,19,High use,Late
+0,0.12,M,19,High use,
+0,0.26,M,66,Late,Late
+0,0.62,M,47,Late,
+0,0.23,M,19,Late,Late
+1,0.37,F,37,High use,Late
+0,0.05,F,48,Late,
+1,0.46,M,20,Late,Late
+0,0.32,F,70,Late,
+0,0.16,M,58,Late,Late
+0,0.32,M,59,High use,Late
+0,0.2,X,24,High use,
+0,0.16,F,30,Late,Late
+0,0.09,F,63,High use,
+0,0.26,F,49,Late,
+0,0.33,M,22,High use,
+1,0.26,F,36,High use,Late
+0,0.16,M,49,Late,
+1,0.39,M,45,High use,Late
+1,0.12,F,54,High use,Late
+1,0.52,F,35,Late,
+0,0.38,M,55,High use,
+1,0.31,F,23,Late,
+0,0.28,M,64,Late,Late
+0,0.36,F,20,High use,
+0,0.4,M,51,High use,
+1,0.48,M,56,Late,Late
+0,0.17,F,63,High use,
+0,0.41,X,68,Late,
+0,0.05,F,65,High use,Late
+0,0.29,M,79,Late,Late
+0,0.17,F,78,High use,Late
+1,0.23,X,67,Late,Late
+0,0.09,M,38,Late,Late
+1,0.14,M,45,Late,Late
+0,0.22,M,49,Late,
+0,0.24,X,62,Late,Late
+0,0.26,F,23,High use,
+0,0.01,M,35,High use,
+0,0.06,M,40,Late,Late
+1,0.18,F,41,High use,Late
+1,0.33,M,39,High use,Late
+0,0.58,M,78,High use,Late
+0,0.06,M,21,High use,
+0,0.18,F,77,High use,Late
+0,0.33,F,40,High use,
+0,0.43,M,46,High use,Late
+0,0.15,F,24,High use,
+0,0.11,X,44,High use,
+1,0.41,X,56,Late,
+1,0.49,M,68,Late,Late
+0,0.11,F,37,High use,Late
+1,0.17,M,23,High use,
+1,0.61,M,71,High use,
+1,0.53,M,58,Late,Late
+0,0.31,F,47,Late,Late
+0,0.07,M,48,Late,
+0,0.22,F,77,High use,Late
+0,0.02,F,62,Late,Late
+0,0.11,F,77,High use,Late
+1,0.29,M,64,High use,Late
+1,0.23,F,67,Late,Late
+0,0.44,M,62,High use,Late
+0,0.25,M,46,Late,Late
+0,0.06,M,38,High use,
+0,0.34,F,71,High use,Late
+0,0.12,F,41,High use,
+1,0.5,F,48,Late,Late
+0,0.42,F,29,High use,Late
+0,0.28,F,58,Late,Late
+0,0.23,M,49,Late,Late
+1,0.29,F,36,High use,Late
+0,0.18,F,49,High use,
+1,0.21,X,68,Late,
+0,0.47,M,30,High use,
+0,0.34,F,44,High use,Late
+0,0.04,M,24,Late,
+0,0.47,M,79,Late,Late
+1,0.14,X,52,High use,Late
+0,0.29,F,27,Late,Late
+0,0.07,F,52,Late,Late
+0,0.52,F,30,Late,
+0,0.25,M,72,Late,
+0,0.11,F,40,High use,
+0,0.13,M,23,Late,
+1,0.67,M,52,Late,
+1,0.38,M,24,Late,Late
+0,0.35,M,33,High use,Late
+0,0.22,F,78,Late,
+1,0.33,F,35,High use,Late
+1,0.21,M,76,High use,
+1,0.55,X,18,High use,Late
+1,0.4,M,68,Late,
+0,0.26,M,18,High use,Late
+1,0.16,M,55,High use,Late
+0,0.18,F,59,High use,
+0,0.1,F,55,High use,Late
+0,0.2,M,64,Late,
+0,0.25,F,54,Late,Late
+0,0.11,M,32,High use,Late
+1,0.24,F,43,High use,
+1,0.4,F,65,High use,Late
+0,0.03,M,75,Late,
+0,0.49,F,19,High use,Late
+0,0.13,F,53,High use,Late
+0,0.2,M,29,High use,Late
+1,0.26,M,21,Late,Late
+0,0.52,M,57,High use,Late
+0,0.12,F,42,High use,Late
+0,0.03,F,69,Late,Late
+0,0.66,F,54,Late,Late
+0,0.29,F,39,High use,
+0,0.18,F,63,Late,Late
+1,0.02,M,57,High use,
+0,0.14,F,54,Late,
+1,0.19,M,30,Late,
+0,0.28,M,45,High use,
+0,0.37,M,38,High use,
+1,0.17,M,33,Late,
+0,0.28,F,35,High use,
+1,0.6,F,75,Late,
+1,0.25,F,61,High use,Late
+1,0.32,F,60,Late,Late
+0,0.09,F,68,High use,Late
+0,0.39,F,58,High use,Late
+0,0.35,X,75,Late,
+0,0.3,M,74,High use,Late
+0,0.19,F,65,Late,Late
+1,0.24,F,75,Late,
+0,0.08,F,26,Late,Late
+0,0.16,M,79,Late,Late
+0,0.12,F,47,High use,Late
+0,0.35,F,76,High use,Late
+1,0.51,M,43,High use,Late
+0,0.34,F,50,High use,
+0,0.38,F,63,Late,Late
+0,0.1,M,34,Late,
+0,0.4,F,18,High use,Late
+0,0.43,M,52,Late,Late
+0,0.2,M,19,High use,Late
+0,0.14,F,27,Late,
+0,0.17,M,20,Late,
+0,0.02,M,29,High use,Late
+0,0.14,X,29,Late,Late
+0,0.16,M,62,Late,Late
+0,0.02,M,74,Late,
+0,0.07,M,20,Late,
+1,0.44,F,51,Late,
+0,0.25,M,42,High use,Late
+1,0.33,F,71,Late,
+0,0.23,X,69,Late,
+1,0.45,F,32,High use,Late
+0,0.27,M,53,Late,
+0,0.1,M,46,High use,Late
+1,0.6,M,53,Late,Late
+1,0.72,M,77,High use,
+1,0.18,M,22,Late,Late
+0,0.16,F,39,Late,Late
+1,0.19,X,75,Late,Late
+0,0.2,M,70,High use,Late
+0,0.48,M,23,Late,
+0,0.33,M,76,High use,
+0,0.66,F,24,Late,
+1,0.29,F,38,Late,
+0,0.2,M,42,Late,
+0,0.2,F,24,High use,
+0,0.28,F,77,Late,
+1,0.34,F,31,Late,Late
+0,0.2,M,40,Late,Late
+0,0.22,F,28,High use,Late
+0,0.34,X,59,High use,
+0,0.11,F,70,High use,
+1,0.21,M,72,Late,
+0,0.04,F,37,High use,
+0,0.38,M,66,High use,Late
+0,0.09,F,38,High use,
+0,0.33,F,48,High use,Late
+0,0.23,M,73,Late,Late
+0,0.51,M,71,High use,Late
+0,0.03,M,60,Late,Late
+0,0.21,M,35,Late,
+1,0.42,F,31,High use,Late
+0,0.17,M,47,High use,Late
+0,0.1,F,45,High use,
+0,0.14,M,37,High use,
+0,0.2,M,45,Late,
+0,0.33,M,51,High use,Late
+0,0.13,M,48,Late,
+0,0.24,F,22,Late,
+1,0.11,F,19,High use,
+0,0.36,M,18,Late,Late
+1,0.24,M,66,High use,
+1,0.27,M,20,High use,
+0,0.3,F,50,High use,Late
+0,0.12,F,49,Late,Late
+0,0.34,M,46,High use,Late
+0,0.19,F,43,High use,
+0,0.2,F,47,High use,
+1,0.2,M,22,Late,
+0,0.2,M,21,High use,
+0,0.08,M,27,Late,
+0,0.43,M,20,High use,Late
+0,0.14,X,46,High use,
+1,0.32,M,45,High use,Late
+0,0.39,F,18,High use,
+0,0.29,F,26,High use,Late
+0,0.26,M,73,Late,Late
+0,0.38,X,66,High use,Late
+0,0.15,F,77,Late,
+0,0.05,F,54,High use,Late
+0,0.12,F,34,Late,Late
+0,0.18,F,24,High use,Late
+0,0.39,F,31,High use,Late
+0,0.14,M,55,Late,
+0,0.04,F,67,Late,
+0,0.23,F,59,High use,
+0,0.02,F,24,Late,
+0,0.19,M,37,Late,
+1,0.21,F,31,Late,Late
+0,0.37,M,49,Late,
+0,0.24,F,49,Late,Late
+0,0.21,M,58,High use,Late
+0,0.06,F,46,Late,Late
+0,0.16,F,33,Late,Late
+0,0.57,M,23,Late,Late
+0,0.22,M,58,Late,
+0,0.22,F,32,Late,Late
+0,0.47,F,28,High use,
+0,0.25,F,28,Late,Late
+0,0.49,F,42,High use,
+0,0.23,F,59,Late,Late
+0,0.14,M,78,Late,
+0,0.14,M,71,High use,Late
+1,0.32,X,69,High use,Late
+0,0.43,M,18,High use,
+0,0.1,F,33,Late,
+0,0.15,M,48,High use,Late
+0,0.46,F,44,High use,Late
+0,0.14,X,78,Late,Late
+0,0.2,M,40,Late,Late
+1,0.13,M,74,Late,
+0,0.05,F,65,Late,
+0,0.4,M,68,High use,Late
+0,0.45,F,40,High use,
+1,0.37,M,68,Late,
+0,0.06,F,30,Late,Late
+0,0.55,F,29,High use,
+0,0.27,M,55,High use,Late
+0,0.11,F,44,Late,
+0,0.22,M,37,Late,
+0,0.16,M,44,High use,
+1,0.24,M,75,High use,Late
+0,0.08,M,61,High use,Late
+0,0.2,M,44,Late,Late
+0,0.13,M,68,High use,Late
+0,0.22,F,20,Late,Late
+0,0.07,M,71,High use,Late
+0,0.22,F,58,High use,Late
+1,0.34,F,73,Late,Late
+0,0.15,M,78,Late,
+0,0.27,F,64,Late,
+0,0.21,F,23,Late,Late
+0,0.31,M,37,High use,
+0,0.31,F,43,High use,Late
+1,0.48,F,37,High use,
+0,0.16,M,78,Late,
+0,0.35,F,65,High use,Late
+0,0.15,F,41,High use,
+1,0.29,F,57,Late,
+1,0.46,M,75,Late,Late
+0,0.06,M,19,High use,Late
+0,0.02,F,72,Late,
+0,0.03,F,39,Late,Late
+0,0.31,F,35,High use,Late
+0,0.21,M,30,High use,Late
+0,0.5,M,52,High use,Late
+0,0.28,F,61,Late,
+1,0.2,X,21,Late,
+0,0.15,F,52,High use,Late
+0,0.39,F,61,High use,
+0,0.44,F,20,Late,Late
+0,0.26,F,41,High use,
+0,0.32,F,53,Late,Late
+0,0.1,F,34,Late,
+1,0.52,F,49,Late,Late
+0,0.1,X,76,Late,Late
+0,0.15,M,60,High use,
+0,0.12,M,69,Late,
+0,0.12,F,51,High use,
+0,0.4,F,79,High use,
+0,0.15,F,39,Late,Late
+0,0.48,F,40,Late,Late
+1,0.39,F,44,High use,
+0,0.16,F,40,Late,Late
+1,0.52,M,21,Late,Late
+0,0.43,X,26,High use,
+1,0.62,F,35,High use,Late
+1,0.38,M,19,Late,Late
+0,0.11,M,61,High use,Late
+1,0.35,X,40,High use,Late
+0,0.34,M,30,High use,
+0,0.17,M,49,Late,
+0,0.34,F,50,High use,Late
+0,0.15,F,27,High use,Late
+0,0.32,M,54,Late,Late
+0,0.27,F,28,High use,
+0,0.32,M,23,High use,
+0,0.3,F,42,Late,Late
+0,0.18,F,51,Late,Late
+0,0.3,F,26,High use,Late
+1,0.28,M,35,Late,Late
+1,0.37,M,71,Late,
+1,0.32,X,74,Late,
+0,0.23,F,63,High use,Late
+1,0.66,F,64,High use,
+0,0.48,F,38,Late,Late
+0,0.16,X,69,Late,Late
+0,0.36,F,59,High use,
+0,0.14,F,27,High use,
+0,0.21,F,71,Late,
+0,0.28,F,79,Late,
+1,0.31,F,41,High use,
+0,0.2,F,70,Late,
+0,0.16,M,70,High use,Late
+0,0.38,M,20,High use,Late
+1,0.39,F,77,Late,Late
+0,0.19,F,76,High use,Late
+1,0.63,F,39,Late,Late
+0,0.08,F,38,High use,
+1,0.33,F,39,Late,Late
+0,0.21,M,46,High use,
+1,0.33,F,57,High use,Late
+1,0.09,M,66,Late,
+0,0.18,X,29,High use,
+0,0.13,M,73,High use,
+1,0.27,F,23,Late,
+0,0.52,M,36,High use,
+0,0.36,F,66,High use,
+0,0.07,F,20,Late,Late
+0,0.13,F,58,Late,
+0,0.28,X,39,High use,Late
+0,0.37,M,30,High use,Late
+1,0.52,F,77,Late,Late
+0,0.34,M,33,Late,Late
+0,0.55,F,48,High use,
+0,0.33,F,21,Late,
+1,0.13,M,58,Late,
+0,0.08,F,65,High use,Late
+0,0.27,M,53,Late,
+1,0.44,F,65,Late,
+0,0.12,F,70,High use,Late
+1,0.75,F,45,High use,Late
+0,0.19,F,48,High use,
+0,0.27,M,27,High use,Late
+0,0.11,M,45,High use,
+0,0.39,F,24,High use,
+0,0.21,M,33,High use,
+1,0.23,F,79,High use,
+1,0.31,M,53,High use,Late
+0,0.33,X,47,Late,Late
+0,0.21,M,61,Late,Late
+0,0.43,F,60,High use,Late
+0,0.43,M,49,High use,
+0,0.0,M,70,Late,Late
+0,0.4,M,58,High use,Late
+0,0.15,M,29,Late,
+0,0.17,F,67,High use,Late
+1,0.06,M,47,Late,Late
+1,0.58,M,48,High use,
+0,0.37,M,44,High use,
+0,0.42,F,30,Late,Late
+0,0.15,M,34,Late,
+1,0.34,F,61,Late,
+0,0.45,M,22,Late,
+1,0.25,F,21,High use,Late
+0,0.28,F,59,High use,
+0,0.14,M,65,Late,
+0,0.21,M,18,Late,Late
+1,0.16,F,40,Late,Late
+1,0.45,M,41,Late,Late
+1,0.44,M,31,Late,Late
+1,0.23,F,74,Late,
+0,0.25,M,34,High use,Late
+0,0.09,F,45,Late,Late
+0,0.48,F,41,High use,
+0,0.12,M,79,Late,
+0,0.24,M,19,High use,
+0,0.25,X,79,High use,Late
+1,0.43,F,22,Late,
+0,0.18,F,58,Late,Late
+0,0.03,F,26,Late,
+1,0.27,F,39,High use,
+0,0.24,F,31,Late,
+0,0.36,F,21,High use,Late
+1,0.37,F,18,High use,
+0,0.06,M,73,Late,
+0,0.26,F,75,High use,
+0,0.57,M,26,High use,Late
+0,0.05,M,71,Late,
+0,0.26,F,64,High use,
+0,0.24,M,54,High use,
+0,0.32,M,75,High use,Late
+0,0.04,M,42,Late,Late
+1,0.28,M,75,High use,Late
+0,0.32,F,28,Late,Late
+0,0.12,M,37,High use,Late
+1,0.18,F,37,Late,
+1,0.04,F,23,High use,
+0,0.11,F,21,High use,
+1,0.47,M,31,Late,
+0,0.4,M,43,High use,
+0,0.19,M,73,High use,Late
+0,0.31,M,22,Late,Late
+0,0.25,F,67,Late,
+0,0.32,M,39,Late,
+0,0.24,M,56,High use,Late
+0,0.39,M,64,High use,Late
+0,0.27,M,62,Late,Late
+0,0.19,M,52,Late,
+1,0.3,M,23,Late,Late
+0,0.47,M,75,High use,Late
+1,0.56,X,56,High use,
+0,0.24,M,24,High use,Late
+1,0.35,X,62,Late,Late
+0,0.22,F,50,Late,Late
+0,0.4,F,18,High use,
+0,0.27,M,23,High use,
+0,0.54,M,32,Late,Late
+0,0.11,F,62,High use,Late
+0,0.04,M,68,High use,
+0,0.11,M,35,High use,
+0,0.19,M,46,Late,
+0,0.13,F,34,High use,
+0,0.23,F,45,High use,
+1,0.28,M,45,Late,
+0,0.13,F,54,High use,Late
+1,0.3,M,69,Late,Late
+0,0.25,M,45,Late,
+0,0.1,F,64,High use,
+0,0.14,F,77,Late,
+1,0.23,M,65,High use,Late
+0,0.15,F,27,High use,
+1,0.59,F,75,High use,Late
+0,0.37,F,47,High use,Late
+0,0.3,F,19,Late,
+1,0.32,F,74,High use,Late
+0,0.4,F,45,High use,
+1,0.35,M,79,Late,Late
+0,0.3,F,23,Late,
+0,0.08,F,66,High use,
+1,0.6,M,36,Late,
+0,0.13,M,30,High use,
+1,0.61,M,60,High use,
+0,0.12,M,32,High use,Late
+0,0.22,M,49,High use,Late
+0,0.08,M,18,High use,Late
+1,0.42,F,66,Late,
+1,0.52,M,46,High use,
+0,0.09,F,49,Late,Late
+0,0.39,M,51,Late,Late
+0,0.17,F,51,Late,Late
+0,0.27,F,35,High use,Late
+0,0.15,F,78,Late,
+0,0.11,M,60,High use,Late
+0,0.19,M,53,Late,
+0,0.19,M,22,Late,
+0,0.24,F,52,Late,
+0,0.63,F,34,High use,Late
+0,0.21,F,36,Late,Late
+0,0.17,F,29,High use,Late
+0,0.27,M,74,High use,Late
+1,0.32,M,52,High use,Late
+0,0.24,M,75,Late,
+0,0.17,F,25,Late,Late
+0,0.06,M,59,Late,Late
+0,0.07,F,21,Late,
+1,0.39,F,71,Late,Late
+0,0.44,M,59,High use,
+0,0.03,F,57,Late,
+0,0.1,M,33,High use,Late
+0,0.26,F,19,Late,Late
+0,0.33,F,18,Late,
+1,0.08,F,46,High use,
+0,0.09,M,70,High use,
+0,0.23,M,63,Late,Late
+0,0.09,F,45,Late,Late
+1,0.54,X,33,Late,
+0,0.27,F,31,High use,Late
+0,0.3,F,28,High use,
+0,0.06,F,59,High use,Late
+0,0.13,F,74,Late,
+0,0.07,M,32,High use,
+0,0.41,F,69,Late,
+0,0.14,F,22,High use,Late
+0,0.31,M,65,High use,Late
+0,0.21,F,27,High use,
+0,0.48,F,26,High use,
+1,0.22,F,28,High use,
+0,0.49,F,30,High use,Late
+0,0.11,M,18,High use,
+1,0.22,F,31,High use,Late
+1,0.62,M,22,High use,
+0,0.39,F,45,High use,
+0,0.27,M,63,Late,
+0,0.14,M,27,High use,Late
+1,0.45,M,76,Late,
+0,0.08,F,37,High use,
+0,0.4,M,59,High use,Late
+1,0.23,M,43,High use,
+0,0.19,M,78,High use,
+1,0.27,M,66,High use,
+0,0.27,M,48,High use,Late
+0,0.09,F,63,High use,Late
+0,0.57,M,37,Late,Late
+0,0.16,M,40,Late,Late
+1,0.29,M,34,High use,
+1,0.55,F,57,Late,
+0,0.26,F,44,High use,Late
+1,0.23,F,63,Late,
+0,0.33,F,76,Late,
+1,0.11,M,49,Late,
+0,0.14,M,66,Late,
+0,0.5,F,59,Late,Late
+0,0.25,M,18,High use,
+1,0.28,F,29,Late,Late
+1,0.26,F,53,Late,Late
+0,0.26,M,26,Late,
+1,0.47,X,38,High use,Late
+0,0.17,M,58,Late,Late
+0,0.17,F,79,High use,Late
+0,0.17,F,72,High use,
+0,0.18,M,38,High use,Late
+1,0.47,F,33,High use,Late
+0,0.32,F,60,Late,
+0,0.07,M,30,High use,Late
+0,0.26,F,74,Late,Late
+0,0.1,M,52,Late,
+1,0.49,F,25,High use,
+0,0.24,F,59,Late,
+0,0.46,M,66,Late,
+1,0.2,F,73,High use,
+1,0.69,M,70,High use,
+1,0.1,F,37,High use,Late
+0,0.08,M,49,High use,
+0,0.18,F,78,High use,
+0,0.1,M,18,Late,
+1,0.34,F,38,Late,Late
+0,0.37,F,49,High use,
+0,0.4,F,65,High use,Late
+1,0.72,F,38,Late,Late
+0,0.06,X,34,Late,Late
+0,0.07,F,52,Late,
+0,0.39,F,43,Late,Late
+0,0.18,F,79,Late,
+1,0.71,F,22,High use,
+0,0.19,F,21,High use,
+0,0.06,M,62,High use,
+0,0.16,M,76,Late,Late
+1,0.35,M,32,High use,Late
+1,0.24,M,20,High use,
+0,0.48,F,19,Late,
+0,0.17,F,55,High use,
+0,0.35,M,42,High use,Late
+1,0.16,F,24,Late,Late
+0,0.09,X,30,Late,
+0,0.42,F,77,Late,
+0,0.21,F,40,High use,
+0,0.18,F,34,Late,
+0,0.17,M,19,Late,
+0,0.02,F,54,High use,Late
+0,0.12,M,74,High use,
+1,0.3,F,52,Late,Late
+1,0.37,F,34,High use,
+0,0.41,F,23,High use,
+0,0.34,X,26,High use,
+1,0.4,F,54,Late,Late
+0,0.14,M,67,Late,
+0,0.03,M,52,Late,
+0,0.27,M,27,High use,Late
+0,0.34,M,63,Late,
+0,0.14,F,34,High use,
+0,0.27,F,59,High use,
+0,0.5,F,32,Late,Late
+0,0.04,M,51,Late,
+1,0.62,M,53,Late,
+1,0.27,M,28,High use,
+1,0.43,M,42,Late,Late
+1,0.28,F,52,Late,Late
+1,0.56,M,33,High use,Late
+0,0.15,F,75,Late,Late
+1,0.19,F,58,Late,
+1,0.16,M,70,Late,
+0,0.13,F,23,High use,Late
+0,0.27,F,34,High use,Late
+0,0.26,M,71,High use,
+0,0.45,M,20,Late,Late
+1,0.22,M,65,Late,Late
+0,0.04,M,55,High use,
+0,0.28,F,19,Late,Late
+0,0.47,F,57,High use,
+0,0.3,F,41,High use,Late
+0,0.26,F,63,High use,
+0,0.18,F,71,Late,
+0,0.41,M,55,High use,
+0,0.33,M,36,High use,Late
+0,0.22,M,67,High use,Late
+1,0.2,M,37,High use,
+0,0.08,F,45,Late,Late
+0,0.26,M,74,Late,
+0,0.15,M,22,High use,Late
+0,0.09,F,43,Late,
+0,0.24,M,20,Late,Late
+1,0.57,M,40,High use,Late
+0,0.22,X,57,Late,
+0,0.15,M,58,High use,
+0,0.17,M,65,High use,Late
+0,0.29,F,30,Late,Late
+1,0.38,F,56,Late,Late
+0,0.43,F,67,High use,Late
+0,0.17,F,78,High use,Late
+0,0.44,F,35,Late,Late
+0,0.27,M,39,Late,
+1,0.3,M,71,Late,Late
+0,0.13,F,64,Late,
+0,0.18,M,26,Late,Late
+1,0.18,F,54,High use,Late
+0,0.05,M,39,Late,
+0,0.27,M,18,High use,
+0,0.29,M,23,Late,Late
+0,0.28,M,20,High use,Late
+0,0.1,M,73,Late,
+0,0.11,F,40,Late,Late
+0,0.14,F,38,High use,Late
+1,0.53,F,79,High use,
+0,0.24,M,22,High use,Late
+0,0.32,M,39,High use,Late
+1,0.46,F,35,Late,
+0,0.18,F,67,High use,
+1,0.12,F,51,Late,
+0,0.25,F,20,Late,Late
+0,0.23,M,62,High use,
+0,0.26,F,21,High use,Late
+0,0.26,M,41,Late,Late
+0,0.1,M,31,High use,
+0,0.14,M,29,Late,
+0,0.61,F,39,Late,Late
+0,0.05,X,58,Late,
+0,0.01,M,21,High use,Late
+0,0.49,F,27,Late,Late
+0,0.36,F,62,Late,Late
+1,0.46,M,41,High use,
+0,0.19,M,67,Late,Late
+0,0.07,M,42,Late,Late
+0,0.25,M,21,High use,Late
+0,0.12,F,38,High use,Late
+0,0.3,F,20,Late,
+0,0.29,M,66,High use,
+1,0.21,M,57,High use,Late
+0,0.58,F,69,High use,Late
+0,0.1,F,56,High use,Late
+0,0.49,F,37,Late,Late
+1,0.57,M,71,High use,Late
+1,0.17,M,37,High use,
+0,0.14,F,59,High use,
+0,0.11,M,51,High use,
+0,0.29,M,67,High use,Late
+0,0.23,F,42,Late,
+1,0.57,F,45,High use,
+0,0.16,M,34,High use,Late
+0,0.25,M,55,High use,Late
+1,0.23,F,48,High use,Late
+0,0.21,M,46,Late,Late
+0,0.25,F,77,High use,Late
+1,0.14,F,39,High use,
+0,0.31,F,54,High use,Late
+0,0.08,F,72,High use,Late
+0,0.43,M,51,Late,
+0,0.4,M,28,High use,
+1,0.15,F,47,Late,Late
+0,0.12,M,62,Late,
+0,0.14,F,29,High use,Late
+0,0.11,M,53,High use,Late
+0,0.14,F,79,Late,
+0,0.3,M,79,Late,Late
+0,0.39,F,63,High use,
+0,0.27,F,63,High use,
+0,0.22,F,76,High use,Late
+0,0.04,F,34,Late,
+0,0.11,F,30,Late,Late
+1,0.38,M,41,High use,Late
+0,0.25,M,34,Late,Late
+0,0.16,F,58,Late,
+0,0.59,F,62,Late,Late
+0,0.11,M,64,High use,Late
+0,0.21,F,76,High use,Late
+0,0.61,F,28,Late,
+1,0.26,M,65,Late,
+1,0.15,M,50,Late,
+0,0.07,M,47,High use,Late
+0,0.2,M,53,High use,Late
+0,0.42,F,35,High use,
+0,0.09,F,74,Late,Late
+0,0.31,F,55,Late,
+0,0.21,M,57,High use,Late
+0,0.34,M,60,Late,Late
+0,0.14,F,29,High use,
+0,0.21,F,50,Late,
+1,0.51,F,44,Late,
+0,0.38,F,49,Late,Late
+0,0.08,F,77,High use,Late
+1,0.5,F,71,Late,
+0,0.35,M,18,High use,
+0,0.16,M,40,High use,
+0,0.21,F,78,Late,Late
+0,0.21,M,58,High use,
+1,0.52,M,70,Late,
+0,0.05,X,55,Late,Late
+0,0.59,M,59,High use,
+0,0.3,M,33,Late,
+0,0.44,M,32,High use,Late
+0,0.27,M,53,Late,Late
+0,0.27,X,69,Late,Late
+1,0.18,F,67,High use,
+1,0.56,F,44,Late,Late
+0,0.36,M,64,High use,
+0,0.2,F,71,Late,
+0,0.11,F,69,High use,Late
+1,0.5,M,44,High use,
+0,0.27,F,31,High use,Late
+0,0.19,F,30,High use,
+1,0.2,M,39,Late,Late
+0,0.07,F,45,High use,Late
+0,0.1,X,60,High use,
+0,0.34,F,79,Late,Late
+0,0.47,F,77,Late,
+0,0.26,F,36,High use,
+0,0.08,M,70,Late,
+0,0.27,F,71,High use,
+0,0.2,X,30,High use,
+1,0.31,F,64,High use,Late
+0,0.26,M,44,Late,Late
+0,0.32,X,42,Late,Late
+0,0.11,M,76,High use,
+0,0.02,M,52,Late,
+0,0.04,M,46,High use,
+0,0.04,M,61,Late,Late
+0,0.22,M,59,High use,Late
+0,0.06,F,40,Late,Late
+1,0.26,F,52,High use,Late
+0,0.35,M,28,Late,
+0,0.22,F,50,Late,
+1,0.26,M,33,High use,Late
+1,0.57,M,35,High use,
+0,0.12,M,48,Late,Late
+1,0.02,F,76,Late,
+0,0.12,F,75,High use,
+0,0.03,F,33,Late,
+0,0.35,F,54,Late,
+1,0.3,M,32,Late,Late
+1,0.54,F,39,Late,Late
+0,0.05,F,33,Late,Late
+0,0.22,M,79,High use,Late
+0,0.17,F,76,High use,
+1,0.39,F,72,High use,Late
+1,0.3,F,61,High use,
+0,0.14,F,23,Late,
+1,0.15,F,21,Late,Late
+1,0.35,F,42,High use,
+0,0.03,F,41,Late,
+0,0.16,X,21,Late,
+0,0.22,F,52,High use,Late
+0,0.15,F,19,Late,Late
+0,0.57,M,70,Late,
+0,0.13,F,18,High use,
+0,0.37,F,39,High use,Late
+0,0.13,M,70,Late,Late
+0,0.33,M,35,Late,
+0,0.25,M,56,High use,
+0,0.25,M,27,High use,
+0,0.12,M,47,High use,Late
+0,0.28,F,22,Late,
+0,0.47,M,39,Late,Late
+0,0.39,M,34,Late,
+1,0.49,F,54,Late,Late
+1,0.34,M,39,High use,Late
+1,0.42,M,75,Late,Late
+0,0.23,F,68,Late,
+0,0.08,M,25,Late,Late
+1,0.31,M,68,High use,
+0,0.23,F,70,Late,
+0,0.68,F,43,High use,Late
+0,0.42,F,47,High use,Late
+0,0.11,F,75,High use,Late
+1,0.32,M,20,High use,Late
+1,0.49,F,45,High use,Late
+1,0.47,M,21,Late,
+0,0.35,M,79,Late,Late
+0,0.19,M,76,High use,
+0,0.39,M,21,Late,Late
+1,0.47,X,70,Late,Late
+0,0.19,M,49,High use,
+1,0.3,M,76,Late,Late
+0,0.08,F,38,Late,
+0,0.06,M,27,Late,Late
+0,0.21,M,65,High use,Late
+0,0.09,M,78,High use,Late
+1,0.15,F,44,High use,Late
+0,0.33,F,25,Late,Late
