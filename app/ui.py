@@ -1,6 +1,6 @@
-"""Look and feel for the dashboard: mauve theme, game state (XP, badges, ranks) and small HTML pieces.
+"""Look and feel for Credit Quest: mauve theme, stars and ranks, and the small HTML pieces of the game.
 
-Kept apart from streamlit_app.py so the app file reads as the story of each level.
+Kept apart from streamlit_app.py so the app file reads as the rules of each level.
 """
 import html
 
@@ -11,137 +11,259 @@ import streamlit as st
 MAUVE = "#8E5B8A"
 MAUVE_DARK = "#5E3A5C"
 MAUVE_LIGHT = "#E8D3EA"
-GOOD = "#3E8E6E"
+GOOD = "#2F7D5F"
 BAD = "#C0475B"
 
-LEVELS = [
-    ("start", "🏠", "Start here"),
-    ("selfcheck", "📝", "Level 1 · Credit self-check"),
-    ("detective", "🔍", "Level 2 · Risk detective"),
-    ("fairness", "⚖️", "Level 3 · Fairness guardian"),
-    ("radar", "📡", "Level 4 · Early-warning radar"),
-    ("thinfile", "🌱", "Level 5 · Thin-file pioneer"),
-    ("ethics", "🛡️", "Level 6 · Ethics council"),
-    ("vault", "🔐", "Level 7 · Security lab"),
-]
-
-BADGES = {
-    "selfcheck": ("📝", "Self-aware", "Finish the credit self-check"),
-    "detective": ("🔄", "Decision flipper", "Turn a declined applicant into an approval"),
-    "fairness": ("⚖️", "Fairness guardian", "Lift age disparate impact to 0.8+ without raising cost"),
-    "radar": ("📡", "Radar operator", "Spot which customer defaulted"),
-    "thinfile": ("🌱", "Thin-file pioneer", "Get a no-history applicant approved"),
-    "ethics": ("🛡️", "Ethics champion", "Run every ethics check"),
-    "vault": ("🔐", "Vault keeper", "Try all four break-ins and see them blocked"),
+# key: (emoji, name, the goal in one line)
+LEVELS = {
+    "selfcheck": ("📝", "Your score", "Four taps to get your score. Then find your best power-up."),
+    "detective": ("🔍", "Flip the no", "The bank said no. Pick 2 moves to change its mind."),
+    "fairness": ("⚖️", "Be fair", "Turn both lights green."),
+    "radar": ("📡", "Beat the AI", "One of these two will stop paying. Tap who."),
+    "thinfile": ("🌱", "First loan", "No credit history. Pick the fewest habits that get a yes."),
+    "ethics": ("🛡️", "OK or not OK?", "Is the bank playing fair? You decide."),
+    "vault": ("🔐", "Hack the bank", "Try all 4 break-ins. Does any work?"),
 }
-XP_PER_BADGE = 100
+MAX_STARS = 3 * len(LEVELS)
+RANKS = [(0, "Trainee"), (6, "Junior analyst"), (12, "Risk analyst"), (18, "Chief risk officer")]
 LENDER_REPORT_URL = "https://lender-model-report.vercel.app"
-RANKS = [(0, "Trainee"), (200, "Junior analyst"), (400, "Risk analyst"), (600, "Chief risk officer")]
 
 
 # ---------- game state ----------
 def init_state():
-    st.session_state.setdefault("badges", [])
-    st.session_state.setdefault("bonus_xp", 0)
+    st.session_state.setdefault("page", "home")
+    st.session_state.setdefault("stars", {})     # best stars for each finished level
+    st.session_state.setdefault("play", {})      # what is happening in each level right now
 
 
-def award(key: str):
-    if key not in st.session_state.badges:
-        st.session_state.badges.append(key)
-        emoji, name, _ = BADGES[key]
-        st.toast(f"{emoji} Badge unlocked: {name}  (+{XP_PER_BADGE} XP)")
-        st.balloons()
+def go_to(page: str):
+    st.session_state.page = page
+    st.session_state.new_page = True
 
 
-def bonus(points: int, why: str):
-    st.session_state.bonus_xp += points
-    st.toast(f"+{points} XP · {why}")
+def scroll(script: str):
+    st.html(f"<script>{script}</script>", unsafe_allow_javascript=True)
 
 
-def xp() -> int:
-    return len(st.session_state.badges) * XP_PER_BADGE + st.session_state.bonus_xp
+def play(level: str, **start) -> dict:
+    """This level's state in the current round, created the first time it is needed."""
+    return st.session_state.play.setdefault(level, start)
 
 
-def rank() -> tuple[str, int | None]:
-    """Current rank name and XP needed for the next one (None at the top)."""
-    current, nxt = RANKS[0][1], None
-    for need, name in RANKS:
-        if xp() >= need:
-            current = name
-        elif nxt is None:
-            nxt = need
-    return current, nxt
+def again(level: str):
+    st.session_state.play.pop(level, None)
+
+
+def total() -> int:
+    return sum(st.session_state.stars.values())
+
+
+def rank() -> str:
+    return [name for need, name in RANKS if total() >= need][-1]
+
+
+def next_level() -> str | None:
+    return next((k for k in LEVELS if k not in st.session_state.stars), None)
 
 
 # ---------- styling ----------
 CSS = f"""
 <style>
-.block-container {{ padding-top: 2rem; max-width: 1200px; }}
-.hero {{ background: linear-gradient(135deg, {MAUVE_DARK} 0%, {MAUVE} 55%, #C9A3CF 100%);
-        color: white; border-radius: 20px; padding: 1.4rem 1.8rem; margin-bottom: 1.2rem;
-        box-shadow: 0 8px 24px rgba(94,58,92,.25); }}
-.hero h1 {{ color: white; margin: 0; font-size: 2rem; }}
-.hero p {{ margin: .3rem 0 0; opacity: .92; font-size: 1.05rem; }}
-.card {{ background: white; border: 1px solid {MAUVE_LIGHT}; border-radius: 16px; padding: 1rem 1.2rem;
-        margin-bottom: .7rem; box-shadow: 0 2px 8px rgba(94,58,92,.07); }}
-.card h4 {{ margin: 0 0 .3rem; color: {MAUVE_DARK}; }}
-.card.good {{ border-left: 6px solid {GOOD}; }}
-.card.bad {{ border-left: 6px solid {BAD}; }}
-.card.mission {{ border: 2px dashed {MAUVE}; background: #FDF6FE; }}
-.card.done {{ border: 2px solid {GOOD}; background: #F1FAF5; }}
-.pill {{ display: inline-block; padding: .25rem .7rem; border-radius: 999px; margin: .15rem;
-        background: {MAUVE_LIGHT}; color: {MAUVE_DARK}; font-size: .85rem; font-weight: 600; }}
-.pill.locked {{ background: #EEE; color: #999; }}
-.player {{ background: linear-gradient(160deg, {MAUVE_DARK}, {MAUVE}); color: white; border-radius: 16px;
-          padding: .9rem 1rem; margin-bottom: .8rem; }}
-.player .rank {{ font-size: 1.15rem; font-weight: 700; }}
-.xpbar {{ background: rgba(255,255,255,.25); border-radius: 999px; height: 10px; margin: .4rem 0; }}
-.xpbar > div {{ background: #F5D0F2; height: 10px; border-radius: 999px; }}
-.meter {{ position: relative; height: 18px; border-radius: 999px; margin: .6rem 0 .2rem;
+.block-container {{ padding-top: 3.6rem; padding-bottom: 5rem; max-width: 760px; }}
+.stButton button {{ border-radius: 16px; min-height: 3.4rem; font-weight: 600; border-width: 2px;
+                    transition: transform .12s, box-shadow .12s; }}
+.stButton button:hover:not(:disabled) {{ transform: translateY(-2px); box-shadow: 0 6px 16px rgba(94,58,92,.18); }}
+.stButton button:active:not(:disabled) {{ transform: scale(.97); }}
+.stButton button p {{ font-size: 1.05rem; line-height: 1.25; }}
+.stButton button * {{ white-space: normal !important; overflow: visible !important; }}
+.st-key-hud button {{ min-height: 2.4rem; }}
+.st-key-map button {{ min-height: 6.2rem; }}
+.st-key-map button p {{ line-height: 1.45; }}
+.st-key-start button p {{ font-size: 1.35rem; }}
+.center {{ text-align: center; }}
+.hero {{ text-align: center; padding: 1.2rem 0 .4rem; }}
+.hero .icon {{ font-size: 4rem; line-height: 1.1; animation: float 3s ease-in-out infinite; }}
+.hero h1 {{ color: {MAUVE_DARK}; font-size: 2.6rem; padding: 0; margin: 0; }}
+.hero p, .goal p {{ color: #6B5A6E; font-size: 1.15rem; margin: .2rem 0 0; }}
+.goal {{ text-align: center; margin: .2rem 0 .8rem; }}
+.goal h2 {{ color: {MAUVE_DARK}; padding: 0; margin: 0; font-size: 1.8rem; }}
+.hudtext {{ text-align: center; font-weight: 700; color: {MAUVE_DARK}; }}
+/* keep pairs side by side on phones, so a whole round fits on the screen */
+.stMain [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap; gap: .6rem; }}
+.stMain [data-testid="stColumn"] {{ min-width: 0; }}
+.st-key-hud {{ align-items: center; }}
+.stMain .st-key-map {{ flex-wrap: wrap; }}
+.stMain .st-key-map[data-testid="stHorizontalBlock"], .stMain .st-key-map [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap; gap: 1rem; }}
+.card {{ background: white; border: 2px solid {MAUVE_LIGHT}; border-radius: 18px; padding: .9rem 1.1rem; margin-bottom: .5rem; }}
+.card.good {{ border-color: {GOOD}; background: #F1FAF5; }}
+.card.bad {{ border-color: {BAD}; background: #FDF1F3; }}
+.card.big {{ text-align: center; font-size: 1.35rem; font-weight: 600; padding: 1.6rem 1.1rem; color: {MAUVE_DARK}; }}
+.win {{ text-align: center; background: linear-gradient(135deg, {MAUVE_DARK}, {MAUVE}); color: white; border-radius: 22px;
+        padding: 1.1rem; margin: .6rem 0; animation: pop .45s ease-out; }}
+.win .stars {{ font-size: 2.6rem; line-height: 1.2; }}
+.win p {{ margin: .2rem 0 0; font-size: 1.1rem; }}
+.off {{ filter: grayscale(1); opacity: .35; }}
+.dots {{ text-align: center; letter-spacing: .4rem; margin: .2rem 0 .6rem; }}
+.verdict {{ text-align: center; font-size: 1.7rem; font-weight: 800; }}
+.verdict.good {{ color: {GOOD}; }} .verdict.bad {{ color: {BAD}; }}
+.meter {{ position: relative; height: 22px; border-radius: 999px; margin: 1.9rem 0 .3rem;
          background: linear-gradient(90deg, {GOOD} 0%, #E7C46A 45%, {BAD} 100%); }}
-.meter .mark {{ position: absolute; top: -6px; width: 4px; height: 30px; background: {MAUVE_DARK}; border-radius: 2px; }}
-.meter .cut {{ position: absolute; top: -3px; width: 2px; height: 24px; background: white; opacity: .9; }}
-.big {{ font-size: 2.6rem; font-weight: 800; color: {MAUVE_DARK}; line-height: 1; }}
-.muted {{ color: #7A6A7D; font-size: .9rem; }}
-div[data-testid="stMetric"] {{ background: white; border: 1px solid {MAUVE_LIGHT}; border-radius: 14px; padding: .6rem .9rem; }}
+.meter .mark {{ position: absolute; top: -26px; transform: translateX(-50%); font-size: 1.5rem; line-height: 1; transition: left .8s ease; }}
+.meter .cut {{ position: absolute; top: -4px; width: 4px; height: 30px; background: {MAUVE_DARK}; border-radius: 2px; }}
+.ends {{ display: flex; justify-content: space-between; color: #6B5A6E; font-size: .9rem; }}
+.dial {{ position: relative; width: 240px; height: 120px; margin: .4rem auto 0; overflow: hidden; }}
+.dial .arc {{ position: absolute; width: 240px; height: 240px; border-radius: 50%;
+             background: conic-gradient(from 270deg, {BAD} 0deg, #E7C46A 95deg, {GOOD} 180deg, transparent 180deg); }}
+.dial .hole {{ position: absolute; left: 34px; top: 34px; width: 172px; height: 172px; border-radius: 50%; background: #FBF7FC; }}
+.dial .needle {{ position: absolute; left: 118px; bottom: 0; width: 5px; height: 100px; border-radius: 3px; background: {MAUVE_DARK};
+                transform-origin: 50% 100%; transition: transform 1s cubic-bezier(.3,1.5,.5,1); }}
+.score {{ text-align: center; font-size: 3rem; font-weight: 800; color: {MAUVE_DARK}; line-height: 1.1; }}
+.chips {{ display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: .5rem 0; }}
+.chip {{ border-radius: 999px; padding: .3rem .8rem; font-weight: 600; font-size: .95rem; }}
+.chip.up {{ background: #FBE3E7; color: #8E2B3D; }} .chip.down {{ background: #DDF1E7; color: #1F5E46; }}
+.row10 {{ display: grid; grid-template-columns: 5.2rem 1fr 3rem; align-items: center; gap: .6rem; margin: .35rem 0; font-weight: 600; }}
+.row10 .people {{ display: grid; grid-template-columns: repeat(10, 1fr); gap: .25rem; }}
+.row10 .people i {{ aspect-ratio: 1; max-height: 34px; border-radius: 50%; background: #E9E1EA; transition: background .4s; }}
+.row10 .people i.on {{ background: {MAUVE}; }}
+.lights {{ display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }}
+.lights .card {{ text-align: center; font-weight: 700; margin: 0; transition: background .4s, border-color .4s; }}
+.months {{ display: flex; gap: .7rem; align-items: flex-end; height: 110px; justify-content: center; margin: .5rem 0; }}
+.months div {{ width: 44px; background: {MAUVE_LIGHT}; border-radius: 8px; height: 90px; position: relative; }}
+.months div b {{ position: absolute; bottom: 0; left: 0; right: 0; background: {MAUVE}; border-radius: 8px; }}
+.months div span {{ position: absolute; bottom: -20px; width: 100%; text-align: center; font-size: .8rem; color: #6B5A6E; }}
+.small {{ color: #6B5A6E; font-size: .9rem; }}
+@keyframes pop {{ 0% {{ transform: scale(.8); opacity: 0; }} 70% {{ transform: scale(1.04); }} 100% {{ transform: scale(1); opacity: 1; }} }}
+@keyframes float {{ 50% {{ transform: translateY(-8px); }} }}
+@media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; transition: none !important; }} }}
 </style>
 """
 
 
-def inject_css():
-    st.markdown(CSS, unsafe_allow_html=True)
+def draw(markup: str):
+    st.markdown(markup, unsafe_allow_html=True)
 
 
-def hero(emoji: str, title: str, subtitle: str):
-    st.markdown(f'<div class="hero"><h1>{emoji} {html.escape(title)}</h1><p>{html.escape(subtitle)}</p></div>',
-                unsafe_allow_html=True)
+def star_row(n: int) -> str:
+    return "⭐" * n + f'<span class="off">{"⭐" * (3 - n)}</span>'
 
 
-def card(title: str, body: str = "", kind: str = ""):
-    st.markdown(f'<div class="card {kind}"><h4>{html.escape(title)}</h4>{body}</div>', unsafe_allow_html=True)
+# ---------- screens every level shares ----------
+def draw_hud(level: str):
+    st.session_state.hud.markdown(f'<div class="hudtext">Level {list(LEVELS).index(level) + 1} of {len(LEVELS)} · ⭐ {total()}</div>',
+                                  unsafe_allow_html=True)
 
 
-def mission(text: str, done: bool, badge_key: str):
-    emoji, name, _ = BADGES[badge_key]
-    status = f"✅ Complete · {emoji} {name}" if done else f"🎯 Mission · reward {emoji} {name}"
-    card(status, f"<div>{html.escape(text)}</div>", "done" if done else "mission")
+def level_top(level: str, help_text: str):
+    """Home button, stars and help on one line, then the goal."""
+    emoji, name, goal = LEVELS[level]
+    with st.container(key="hud", horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
+        st.button("🏠", key="home", help="Back to the map", on_click=go_to, args=("home",))
+        st.session_state.hud = st.empty()
+        draw_hud(level)
+        with st.popover("❓"):
+            st.write(help_text)
+    draw(f'<div class="goal"><h2>{emoji} {html.escape(name)}</h2><p>{html.escape(goal)}</p></div>')
 
 
-def risk_meter(p: float, threshold: float, label: str = "Risk of default"):
-    """A horizontal meter: green (safe) to red (risky), with the decision cut-off marked."""
-    pos = min(max(p, 0), 1) * 100
-    cut = min(max(threshold, 0), 1) * 100
-    st.markdown(
-        f'<div class="muted">{label}: <b>{p:.0%}</b> · cut-off {threshold:.0%}</div>'
-        f'<div class="meter"><div class="cut" style="left:{cut}%"></div><div class="mark" style="left:calc({pos}% - 2px)"></div></div>'
-        f'<div class="muted" style="display:flex;justify-content:space-between"><span>safe</span><span>risky</span></div>',
-        unsafe_allow_html=True)
+def win(level: str, stars: int, lesson: str):
+    """Keep the best result, say what the level taught, and lead on to the next one."""
+    best = st.session_state.stars.get(level, 0)
+    if stars > best:
+        st.session_state.stars[level] = stars
+        draw_hud(level)                                # the count above was drawn before this win
+        st.balloons()
+        scroll("setTimeout(() => document.querySelector('.win')?.scrollIntoView({behavior: 'smooth', block: 'center'}), 300)")
+    draw(f'<div class="win"><div class="stars">{star_row(stars)}</div><p>{html.escape(lesson)}</p></div>')
+    a, b = st.columns(2)
+    a.button("🔁 Play again", key="again", width="stretch", on_click=again, args=(level,))
+    keys = list(LEVELS)
+    following = keys[keys.index(level) + 1] if level != keys[-1] else "home"
+    b.button("🏆 Finish" if following == "home" else "Next level ▶", key="next", type="primary", width="stretch",
+             on_click=go_to, args=(following,))
+
+
+def home():
+    upcoming = next_level()
+    if upcoming is None:
+        draw(f'<div class="hero"><div class="icon">🏆</div><h1>You did it!</h1><p>{rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
+        if total() < MAX_STARS:
+            draw('<p class="center small">Replay a level to win its missing stars.</p>')
+    else:
+        status = f"{rank()} · ⭐ {total()} of {MAX_STARS}" if st.session_state.stars else "Can you outsmart a bank's AI?"
+        draw(f'<div class="hero"><div class="icon">💜</div><h1>Credit Quest</h1><p>{status}</p></div>')
+        with st.container(key="start"):
+            st.button("▶ Keep playing" if st.session_state.stars else "▶ Play", type="primary", width="stretch",
+                      on_click=go_to, args=(upcoming,))
+    with st.container(key="map", horizontal=True, horizontal_alignment="center"):
+        for i, (key, (emoji, name, _)) in enumerate(LEVELS.items(), 1):
+            won = st.session_state.stars.get(key)
+            st.button(f"{emoji}  \n{i}. {name}  \n{'⭐' * won if won else '· · ·'}", key=f"map_{key}", width=155,
+                      on_click=go_to, args=(key,))
+    with st.container(horizontal=True, horizontal_alignment="center"):
+        st.link_button("📊 Got your own model? Test it", LENDER_REPORT_URL, type="tertiary")
+    draw('<p class="center small">A student project for learning. Not real lending advice.</p>')
+
+
+# ---------- game pieces ----------
+def card(body: str, kind: str = ""):
+    draw(f'<div class="card {kind}">{body}</div>')
+
+
+def dots(done: list[str], length: int):
+    """Progress through a round: one mark for each turn."""
+    draw(f'<div class="dots">{"".join(done)}{"⚪" * (length - len(done))}</div>')
+
+
+def verdict(yes: bool, text: str = ""):
+    draw(f'<div class="verdict {"good" if yes else "bad"}">{"✅ YES" if yes else "❌ NO"}{" · " + html.escape(text) if text else ""}</div>')
+
+
+def risk_meter(p: float, cutoff: float):
+    """Green (safe) to red (risky), with the bank's line. Left of the line is a yes."""
+    at = lambda v: min(max(v, 0.02), 0.98) * 100  # noqa: E731
+    draw(f'<div class="meter" role="img" aria-label="Risk {p:.0%}. The bank says yes below {cutoff:.0%}.">'
+         f'<div class="cut" style="left:{at(cutoff)}%"></div><div class="mark" style="left:{at(p)}%">{"😀" if p < cutoff else "😟"}</div></div>'
+         f'<div class="ends"><span>🙂 yes, left of the line</span><span>risky</span></div>')
+
+
+def score_dial(score: int):
+    turn = (score - 300) / 600 * 180 - 90
+    draw(f'<div class="dial"><div class="arc"></div><div class="hole"></div><div class="needle" style="transform:rotate({turn:.0f}deg)"></div></div>'
+         f'<div class="score">{score}</div><div class="center small">out of 900 · a toy score, not CIBIL</div>')
+
+
+def pushes(groups: pd.Series):
+    """What the model noticed, as chips: more arrows, bigger push. `groups` holds summed SHAP values."""
+    chips = []
+    for name, v in groups.reindex(groups.abs().sort_values(ascending=False).index).items():
+        size = sum(abs(v) >= limit for limit in (0.05, 0.4, 1.0))
+        if size:
+            chips.append(f'<span class="chip {"up" if v > 0 else "down"}">{name} {("👎" if v > 0 else "👍") * size}</span>')
+    draw(f'<div class="chips">{"".join(chips)}</div>')
+
+
+def people_row(label: str, share: float):
+    n = round(10 * share)
+    circles = "".join(f'<i class="{"on" if i < n else ""}"></i>' for i in range(10))
+    draw(f'<div class="row10"><span>{html.escape(label)}</span><span class="people">{circles}</span><span>{share:.0%}</span></div>')
+
+
+def lights(items: list[tuple[bool, str]]):
+    draw('<div class="lights">' + "".join(
+        f'<div class="card {"good" if ok else "bad"}">{"🟢" if ok else "🔴"} {html.escape(text)}</div>' for ok, text in items) + "</div>")
+
+
+def customer(name: str, used: list[float], paid: float):
+    """Three bars showing how full the card was each month, and how much of the bill gets paid."""
+    bars = "".join(f'<div><b style="height:{min(max(u, 0.02), 1):.0%}"></b><span>{m}</span></div>'
+                   for m, u in zip(("Apr", "May", "Jun"), used))
+    card(f'<div class="center"><b>{name}</b><div class="small">💳 card used</div><div class="months">{bars}</div><br>'
+         f'🪙 pays back <b>{paid:.0%}</b></div>')
 
 
 def signed_bars(values: pd.Series, up_label: str = "pushes risk up", down_label: str = "pulls risk down"):
     """Horizontal bars sorted by size: red for risk-raising values, green for risk-lowering ones."""
-    d = values.rename("value").reset_index().rename(columns={"index": "feature"})
-    d.columns = ["feature", "value"]
+    d = pd.DataFrame({"feature": values.index, "value": values.to_numpy()})
     d["effect"] = d["value"].map(lambda v: up_label if v > 0 else down_label)
     chart = alt.Chart(d).mark_bar(cornerRadius=4).encode(
         x=alt.X("value:Q", title=None),
@@ -151,35 +273,3 @@ def signed_bars(values: pd.Series, up_label: str = "pushes risk up", down_label:
         tooltip=["feature", alt.Tooltip("value:Q", format=".3f")],
     ).properties(height=max(160, 28 * len(d)))
     st.altair_chart(chart, width="stretch")
-
-
-def sidebar():
-    """Level picker, with an empty slot at the top for the player card (filled by player_card at the
-    end of the run, so badges won in this run already show). Returns the chosen level and the slot.
-    The slot is passed around, not kept in this module, because all visitors share the module."""
-    with st.sidebar:
-        slot = st.container()
-        st.divider()
-        names = {k: f"{e}  {t}" for k, e, t in LEVELS}   # fixed labels, so the choice survives reruns
-        choice = st.radio("Choose a level", list(names), format_func=names.get,
-                          label_visibility="collapsed", key="level")
-        st.divider()
-        st.caption("UCI Taiwan credit data (2005) and synthetic UPI data. A learning project, not for real lending decisions.")
-        st.link_button("Check your own model", LENDER_REPORT_URL, icon="📊", width="stretch")
-    return choice, slot
-
-
-def player_card(slot):
-    """Player rank, XP bar and badge shelf, drawn into the slot sidebar() left at the top."""
-    with slot:
-        name, nxt = rank()
-        pct = 100 if nxt is None else int(100 * xp() / nxt)
-        st.markdown(
-            f'<div class="player"><div class="muted" style="color:#F3E4F4">Player rank</div>'
-            f'<div class="rank">{name}</div><div class="xpbar"><div style="width:{pct}%"></div></div>'
-            f'<div>{xp()} XP' + ("" if nxt is None else f' · next rank at {nxt}') + '</div></div>',
-            unsafe_allow_html=True)
-        shelf = "".join(
-            f'<span class="pill{"" if k in st.session_state.badges else " locked"}" title="{html.escape(how)}">{e} {html.escape(n)}</span>'
-            for k, (e, n, how) in BADGES.items())
-        st.markdown(f"**Badges {len(st.session_state.badges)}/{len(BADGES)}**<br>{shelf}", unsafe_allow_html=True)

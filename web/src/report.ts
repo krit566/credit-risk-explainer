@@ -100,27 +100,35 @@ export function findings(r: Report, i: number): Finding[] {
   const out: Finding[] = [
     {
       ok: auc >= 0.7,
-      title: auc >= 0.7 ? "The model ranks risk usefully" : "The model ranks risk weakly",
+      title: auc >= 0.7 ? "Spots risky customers" : "Struggles to spot risky customers",
       detail: `Given one customer who paid and one who did not, it scores the second one as riskier ${pct(auc)} of the time. We flag anything under 70%.`,
     },
     {
       ok: gap <= 0.03,
-      title: gap <= 0.03 ? "Predicted risk matches what happened" : "Predicted risk does not match what happened",
+      title: gap <= 0.03 ? "Predictions match reality" : "Predictions miss reality",
       detail: `On average the prediction is ${(100 * gap).toFixed(1)} percentage points away. We flag anything over 3.`,
     },
   ];
   for (const { column, groups } of r.groups) {
     const f = fairness(groups, i);
     if (!f || f.ratio === null) {
-      out.push({ ok: false, title: `Approvals by ${plain(column)} could not be compared`, detail: `This needs two groups of at least ${r.min_group} customers, and some approvals.` });
+      out.push({ ok: false, title: `Cannot compare by ${plain(column)}`, detail: `This needs two groups of at least ${r.min_group} customers, and some approvals.` });
       continue;
     }
     const ok = f.ratio >= 0.8 && f.wrongGap <= 0.05;
     out.push({
       ok,
-      title: ok ? `Approvals are balanced by ${plain(column)}` : `Approvals differ by ${plain(column)}`,
+      title: ok ? `Balanced by ${plain(column)}` : `Uneven by ${plain(column)}`,
       detail: `${f.lowest} is approved ${f.ratio.toFixed(2)} times as often as ${f.highest}. Good payers are wrongly declined at rates up to ${(100 * f.wrongGap).toFixed(1)} percentage points apart. We flag a ratio under 0.80 or a gap over 5.`,
     });
   }
   return out;
+}
+
+export const greens = (r: Report, i: number) => findings(r, i).filter((f) => f.ok).length;
+
+/** The most checks that can pass at a cut-off costing at most 5% more than the cheapest one. */
+export function target(r: Report, ratio: number): number {
+  const limit = 1.05 * costAt(r, cheapest(r, ratio), ratio);
+  return Math.max(...r.cutoffs.map((_, i) => (costAt(r, i, ratio) <= limit ? greens(r, i) : 0)));
 }

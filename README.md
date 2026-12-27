@@ -16,7 +16,7 @@ Built on the [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/da
 | Ethics checks | k-anonymity, proxy test, four-fifths and equalized-odds flags, monotonic-constraint test, LLM input and guardrail tests; 10 of 12 checks pass, 2 flagged and explained | `ETHICS.md`, `notebooks/08_ethics.ipynb` |
 | **Separate vault per organization** | Each lender's data and model are encrypted with that lender's own key; four break-in attempts are tested and blocked | `SECURITY.md`, `src/credit_risk/vault.py` |
 | **Lender model report** (web) | Drop in a CSV of past customers with a risk score and see accuracy, fairness and decline reasons, with a cut-off you can drag. The file never leaves the browser | `web/` |
-| **Credit Quest** game dashboard | Seven levels with missions, XP and badges: a credit self-check questionnaire, a risk-detective case, a fairness challenge, an early-warning mini-game, a thin-file applicant builder, a live ethics council and a security lab | `app/streamlit_app.py` |
+| **Credit Quest** game dashboard | Seven one-minute games played by tapping, with up to three stars each. The charts and numbers behind each game sit in a closed box at the bottom of the level | `app/streamlit_app.py` |
 
 Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model features**. They are joined back only to audit outcomes.
 
@@ -24,15 +24,15 @@ Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model feat
 
 ![Credit Quest start screen](docs/images/credit_quest_start.png)
 
-| Level | What you do | Badge |
+| Level | What you do | Behind it |
 |---|---|---|
-| 1 · Credit self-check | Answer 9 questions about your card; see a 300-900 health score, where you went wrong, what you do right, a fix-it plan and the letter | 📝 Self-aware |
-| 2 · Risk detective | Change a declined customer's evidence until the decision flips | 🔄 Decision flipper |
-| 3 · Fairness guardian | Move the cut-off, try per-group cut-offs; lift age disparate impact to 0.8 without raising cost | ⚖️ Fairness guardian |
-| 4 · Early-warning radar | Guess which of two "clean" customers defaults; browse the watchlist with trend sparklines | 📡 Radar operator |
-| 5 · Thin-file pioneer | Build a no-history applicant from UPI habits (synthetic) and get them approved | 🌱 Thin-file pioneer |
-| 6 · Ethics council | Run all ethics checks live; read the model card | 🛡️ Ethics champion |
-| 7 · Security lab | Work at one lender and try four ways to break into another's data | 🔐 Vault keeper |
+| 1 · 📝 Your score | Four taps give a 300-900 toy score; guess which power-up lifts it most | Default model, SHAP, decline letter |
+| 2 · 🔍 Flip the no | Pick the two moves that turn a real decline into a yes | Counterfactual actions |
+| 3 · ⚖️ Be fair | Turn the fairness and cost lights green at the same time | Four-fifths rule, per-group cut-offs |
+| 4 · 📡 Beat the AI | Five rounds against the model: which customer stops paying? | Early-warning model and watchlist |
+| 5 · 🌱 First loan | Get a yes with the fewest good habits (synthetic data) | Thin-file scoring |
+| 6 · 🛡️ OK or not OK? | Judge six things a bank's AI might do | Twelve live ethics checks |
+| 7 · 🔐 Hack the bank | Try four break-ins on another lender's data | Encrypted vaults, own models, audit log |
 
 ![Level 1 self-check](docs/images/credit_quest_selfcheck.png)
 
@@ -103,7 +103,7 @@ src/credit_risk/
   sample_scores.py  makes the sample file for the web screen
   train.py          trains and saves the models the dashboard uses
 notebooks/01-08     one notebook per step, each ends with its takeaways
-app/                Credit Quest dashboard (streamlit_app.py = levels, ui.py = mauve theme, XP and badges)
+app/                Credit Quest dashboard (streamlit_app.py = levels, ui.py = mauve theme, stars and ranks)
 .streamlit/         theme colours
 web/                the lender model report (React, TypeScript, Vite)
 scripts/            gpu_benchmark.py: CPU against GPU training times

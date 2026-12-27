@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calibrationGap, cheapest, decisions, fairness, findings, guessMapping, headerOf, reasonsAt, type Report } from "./report";
+import { calibrationGap, cheapest, decisions, fairness, findings, greens, guessMapping, headerOf, reasonsAt, target, type Report } from "./report";
 
 const r: Report = {
   rows: 1000,
@@ -56,5 +56,10 @@ describe("numbers that follow the cut-off", () => {
     expect(calibrationGap(r)).toBeCloseTo(0.02);
     expect(findings(r, 1).map((f) => f.ok)).toEqual([true, true, false]);
     expect(findings(r, 2).map((f) => f.ok)).toEqual([true, true, true]);
+  });
+  it("sets a target that does not reward approving everyone at any cost", () => {
+    expect(greens(r, 2)).toBe(3);
+    expect(target(r, 5)).toBe(2); // the all-green cut-off costs more than twice the cheapest
+    expect(target({ ...r, missed_defaulters: [20, 60, 90] }, 5)).toBe(3); // now it is the cheapest
   });
 });

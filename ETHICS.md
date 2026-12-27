@@ -1,6 +1,6 @@
 # Ethics checklist
 
-Every item below is checked in code, not just promised. Run `notebooks/08_ethics.ipynb` (or open **Level 6 · Ethics council** in the dashboard) to see the live result. Numbers are from the 7,500-customer test set.
+Every item below is checked in code, not just promised. Run `notebooks/08_ethics.ipynb` (or open **Level 6 · OK or not OK?** in the dashboard) to see the live result. Numbers are from the 7,500-customer test set.
 
 India context: the RBI's FREE-AI framework (Aug 2025) asks lenders to test AI for bias and make credit decisions explainable; the DPDP Rules 2025 add consent and notice duties for personal data.
 
