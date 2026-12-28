@@ -21,7 +21,7 @@ LEVELS = {                                    # key: (emoji, name)
     "selfcheck": ("📝", "Your score"),
     "detective": ("🔍", "Flip the no"),
     "fairness": ("⚖️", "Be fair"),
-    "radar": ("📡", "Beat the AI"),
+    "radar": ("📡", "Beat the computer"),
     "thinfile": ("🌱", "First loan"),
     "ethics": ("🛡️", "OK or not OK?"),
     "vault": ("🔐", "Hack the bank"),
@@ -30,16 +30,16 @@ LEVELS = {                                    # key: (emoji, name)
 # What Penny says before a level starts, one bubble at a time: (mood, words)
 INTROS = {
     "selfcheck": [("talk", "A credit card is borrowed money. The bank watches how you pay it back."),
-                  ("hello", "Tell me about a pretend card, and the bank's AI will give you a score!")],
+                  ("hello", "Tell me about a pretend card, and the bank's computer will give you a score!")],
     "detective": [("oops", "The bank said no to this person. But a no can become a yes!"),
-                  ("talk", "The AI guesses each person's risk. Low risk means yes. Let's bring it down.")],
-    "fairness": [("think", "An AI can be unfair without meaning to."),
-                 ("talk", "Here are four age groups. Purple dots are people who hear yes. Let's make it fair!")],
+                  ("talk", "The computer guesses each person's risk. Low risk means yes. Let's bring it down.")],
+    "fairness": [("think", "A computer can be unfair without meaning to."),
+                 ("talk", "It can say no to good people. Let's find them, and then fix it!")],
     "radar": [("think", "Some people look fine today, but stop paying later. Can you tell who?"),
-              ("hello", "You and the AI get the same clues. Five rounds. Beat it!")],
+              ("hello", "You and the computer get the same clues. Five rounds. Beat it!")],
     "thinfile": [("oops", "Never had a loan? Then the bank knows nothing about you, and often says no."),
                  ("talk", "But the way you use UPI shows your habits. Let's pick good ones!")],
-    "ethics": [("think", "Clever is not the same as fair. AI needs rules."),
+    "ethics": [("think", "Clever is not the same as fair. Computers need rules."),
                ("hello", "I'll show you a card. You tell me if it's OK!")],
     "vault": [("think", "Banks hold private facts about people. Is that data safe?"),
               ("hello", "Today you're the hacker! Try to steal another bank's list.")],
@@ -50,10 +50,10 @@ WORDS = {
     "selfcheck": {"Card limit": "the most you can spend on the card.",
                   "Minimum": "the small part of the bill you must pay each month."},
     "detective": {"Risk": "how likely someone is to stop paying."},
-    "fairness": {"Fair": "every group hears yes about as often."},
+    "fairness": {"Fair": "good payers get the same chance, whatever their age."},
     "radar": {"Card used": "how much of the card limit is spent."},
     "thinfile": {"Credit history": "the record of how you paid back loans before.", "UPI": "paying from your bank account with your phone."},
-    "ethics": {"Rules for AI": "what a bank promises its AI will and won't do."},
+    "ethics": {"The bank's rules": "what a bank promises its computer will and won't do."},
     "vault": {"Encryption": "scrambling data, so only the right key can read it."},
 }
 MAX_STARS = 3 * len(LEVELS)
@@ -112,6 +112,9 @@ CSS = f"""
 .st-key-hud button {{ min-height: 2.4rem; }}
 .st-key-map button {{ min-height: 6.2rem; }}
 .st-key-map button p {{ line-height: 1.45; }}
+.stMain .st-key-crowd[data-testid="stHorizontalBlock"], .stMain .st-key-crowd [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap; gap: .5rem; }}
+.st-key-crowd button {{ min-height: 3.2rem; padding: 0; }} .st-key-crowd button p {{ font-size: 1.7rem; }}
+.st-key-crowd button:not(:disabled) {{ border-color: {BAD}; background: #FDF1F3; }} .st-key-crowd button:disabled {{ border-color: transparent; background: transparent; }}
 .st-key-start button p {{ font-size: 1.35rem; }}
 .center {{ text-align: center; }}
 .hero {{ text-align: center; }}
@@ -167,12 +170,8 @@ CSS = f"""
 .chips {{ display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: .5rem 0; }}
 .chip {{ border-radius: 999px; padding: .3rem .8rem; font-weight: 600; font-size: .95rem; }}
 .chip.up {{ background: #FBE3E7; color: #8E2B3D; }} .chip.down {{ background: #DDF1E7; color: #1F5E46; }}
-.row10 {{ display: grid; grid-template-columns: 5.2rem 1fr 3rem; align-items: center; gap: .6rem; margin: .35rem 0; font-weight: 600; }}
-.row10 .people {{ display: grid; grid-template-columns: repeat(10, 1fr); gap: .25rem; }}
-.row10 .people i {{ aspect-ratio: 1; max-height: 34px; border-radius: 50%; background: #E9E1EA; transition: background .4s; }}
-.row10 .people i.on {{ background: {MAUVE}; }}
-.lights {{ display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }}
-.lights .card {{ text-align: center; font-weight: 700; margin: 0; transition: background .4s, border-color .4s; }}
+.ages {{ display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .6rem 0; }}
+.ages .card {{ text-align: center; margin: 0; }} .ages .faces {{ font-size: 1.5rem; line-height: 1.4; min-height: 2.1rem; }}
 .months {{ display: flex; gap: .7rem; align-items: flex-end; height: 110px; justify-content: center; margin: .5rem 0; }}
 .months div {{ width: 44px; background: {MAUVE_LIGHT}; border-radius: 8px; height: 90px; position: relative; }}
 .months div b {{ position: absolute; bottom: 0; left: 0; right: 0; background: {MAUVE}; border-radius: 8px; }}
@@ -274,13 +273,13 @@ def home():
     upcoming, started = next_level(), bool(st.session_state.stars)
     draw('<div class="hero"><h1>Credit Quest</h1></div>')
     if upcoming is None:
-        draw(bubble("You did it! Now you know how a bank's AI thinks.", "cheer", "large"))
+        draw(bubble("You did it! Now you know how a bank's computer thinks.", "cheer", "large"))
         draw(f'<div class="hero"><p>🏆 {rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
         if total() < MAX_STARS:
             draw('<p class="center small">Replay a level to win its missing stars.</p>')
     else:
         draw(bubble(f"Welcome back! Next stop: {LEVELS[upcoming][1]}" if started else
-                    "Hi, I'm Penny! Banks use AI to decide who gets a loan. I'll show you how, in 7 tiny games.", "hello", "large"))
+                    "Hi, I'm Penny! Banks use computers to decide who gets a loan. I'll show you how, in 7 tiny games.", "hello", "large"))
         if started:
             draw(f'<div class="hero"><p>{rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
         with st.container(key="start"):
@@ -334,15 +333,12 @@ def pushes(groups: pd.Series):
     draw(f'<div class="chips">{"".join(chips)}</div>')
 
 
-def people_row(label: str, share: float):
-    n = round(10 * share)
-    circles = "".join(f'<i class="{"on" if i < n else ""}"></i>' for i in range(10))
-    draw(f'<div class="row10"><span>{html.escape(label)}</span><span class="people">{circles}</span><span>{share:.0%}</span></div>')
-
-
-def lights(items: list[tuple[bool, str]]):
-    draw('<div class="lights">' + "".join(
-        f'<div class="card {"good" if ok else "bad"}">{"🟢" if ok else "🔴"} {html.escape(text)}</div>' for ok, text in items) + "</div>")
+def ages(faces: dict[bool, str], what: str):
+    """Two boxes, under 25 and older, with one face for each person counted so far."""
+    draw('<div class="ages">' + "".join(
+        f'<div class="card"><b>{name}</b><div class="faces">{faces[young] or "&nbsp;"}</div>'
+        f'<span class="small">{len(faces[young])} {html.escape(what)}</span></div>'
+        for young, name in ((True, "Under 25"), (False, "25 or older"))) + "</div>")
 
 
 def customer(name: str, used: list[float], paid: float):

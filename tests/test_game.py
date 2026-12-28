@@ -75,12 +75,42 @@ def test_every_case_can_be_flipped(start):
 
 def test_be_fair(start):
     at = start("fairness")
-    assert not stars(at, "fairness")               # the bank's own setting is unfair to the young
-    at.toggle(key="per_age").set_value(True).run()
-    assert stars(at, "fairness") == 3
+    crowd = at.session_state["play"]["fairness"]["crowd"]
+    wrong = {young: sum(y == young and w for y, w in crowd) for young in (True, False)}
+    assert wrong[True] > wrong[False] > 0          # good payers under 25 hear a wrong no more often
+    while keys(at, "face_"):
+        tap(at, keys(at, "face_")[0])
+    for key in ("fix_hide", "fix_all"):
+        tap(at, key)
+        assert not stars(at, "fairness")
+    tap(at, "fix_same")
+    assert stars(at, "fairness") == 1              # three stars only for the right fix first time
+    page = " ".join(m.value for m in at.markdown)
+    assert page.count("3 wrong no") == 2           # the fix leaves both ages with the same number
 
 
-def test_beat_the_ai(start):
+def test_the_fair_fix_costs_the_bank_nothing_extra():
+    from credit_risk import fairness, models
+    from credit_risk.data import TARGET, load_clean, readable_groups, split
+    test = split(load_clean())[1]
+    try:
+        bundle = models.load("gbm")
+    except FileNotFoundError:
+        pytest.skip("needs the trained model")
+    p, thr, y = models.predict_proba(bundle["model"], test), bundle["threshold"], test[TARGET].to_numpy()
+    young = readable_groups(test)["AGE"] == "<25"
+    lines = fairness.group_thresholds(y, p, young, float((p[y == 0] >= thr).mean()))
+    fixed = (p >= young.map(lines).to_numpy()).astype(float)
+    assert models.expected_cost(y, fixed, 0.5) <= models.expected_cost(y, p, thr)
+
+
+def test_players_never_read_the_word_ai():
+    import re
+    for name in ("streamlit_app.py", "ui.py"):
+        assert not re.search(r"\bAI\b", (APP.parent / name).read_text(encoding="utf-8")), name
+
+
+def test_beat_the_computer(start):
     at = start("radar")
     for turn in range(5):
         tap(at, keys(at, "guess_")[0])

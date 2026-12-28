@@ -28,10 +28,10 @@ Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model feat
 |---|---|---|
 | 1 · 📝 Your score | Four taps give a 300-900 toy score; guess which power-up lifts it most | Default model, SHAP, decline letter |
 | 2 · 🔍 Flip the no | Pick the two moves that turn a real decline into a yes | Counterfactual actions |
-| 3 · ⚖️ Be fair | Turn the fairness and cost lights green at the same time | Four-fifths rule, per-group cut-offs |
-| 4 · 📡 Beat the AI | Five rounds against the model: which customer stops paying? | Early-warning model and watchlist |
+| 3 · ⚖️ Be fair | Find the good payers who heard no, then pick the fair fix | Four-fifths rule, per-group cut-offs |
+| 4 · 📡 Beat the computer | Five rounds against the model: which customer stops paying? | Early-warning model and watchlist |
 | 5 · 🌱 First loan | Get a yes with the fewest good habits (synthetic data) | Thin-file scoring |
-| 6 · 🛡️ OK or not OK? | Judge six things a bank's AI might do | Twelve live ethics checks |
+| 6 · 🛡️ OK or not OK? | Judge six things a bank's computer might do | Twelve live ethics checks |
 | 7 · 🔐 Hack the bank | Try four break-ins on another lender's data | Encrypted vaults, own models, audit log |
 
 ![Level 1 self-check](docs/images/credit_quest_selfcheck.png)

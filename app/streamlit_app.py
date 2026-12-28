@@ -20,7 +20,7 @@ st.set_page_config(page_title="Credit Quest", page_icon="💜")
 ui.init_state()
 ui.draw(ui.CSS)
 loading = st.empty()
-loading.info("💜 Waking up the AI... this can take a minute.")
+loading.info("💜 Waking up the game... this can take a minute.")
 
 # Heavy libraries (SHAP, LightGBM, scikit-learn) are imported after the message above is on screen,
 # so the page is never blank while they load.
@@ -40,7 +40,7 @@ from credit_risk.data import (BILLS, DATA_PATH, FEATURES, PAY_STATUS, PAYMENTS, 
                               clean, download, load_clean, readable_groups, split)
 
 # ---------------- data and models (loaded once) ----------------
-@st.cache_resource(show_spinner="Training the AI (first visit only)...")
+@st.cache_resource(show_spinner="Getting the game ready (first visit only)...")
 def load_core():
     if not DATA_PATH.exists():
         download()
@@ -83,6 +83,25 @@ def run_ethics_checks():
     full = load_clean()
     return dict(proxy=ethics.proxy_check(test), k_exact=ethics.k_anonymity(full),
                 k_band=ethics.k_anonymity(full, band_age=True), mono=mono, di=di, eod=eod)
+
+
+FACES = 11                                     # faces for each age group in Level 3
+
+
+@st.cache_data(show_spinner=False)
+def fairness_story() -> dict:
+    """Level 3's facts: how often good payers hear a wrong no, by age, before and after giving each age its own cut-off."""
+    c = load_core()
+    p, thr, y = c["p"], c["threshold"], c["test"][TARGET].to_numpy()
+    young = pd.Series(c["groups"]["AGE"].to_numpy() == "<25", index=c["test"].index)
+    lines = fairness.group_thresholds(y, p, young, float((p[y == 0] >= thr).mean()))
+    declined = (p >= young.map(lines).to_numpy()).astype(float)
+    before = fairness.group_report(y, p, young, thr)["fpr"].to_dict()
+    after_fix = fairness.group_report(y, declined, young, 0.5)["fpr"].to_dict()
+    return dict(before_rate=before, after_rate=after_fix, wrong={k: round(FACES * v) for k, v in before.items()},
+                after={k: round(FACES * v) for k, v in after_fix.items()}, cost=models.expected_cost(y, p, thr),
+                after_cost=models.expected_cost(y, declined, 0.5), all_yes_cost=models.expected_cost(y, np.zeros(len(y)), 0.5),
+                report=fairness.group_report(y, p, c["groups"]["AGE"], thr))
 
 
 def ethics_results():
@@ -186,7 +205,7 @@ if level == "home":
 
 # =====================================================================
 elif level == "selfcheck":
-    ui.level_top(level, "Your answers go to the same AI that scores the bank's customers. It never asks your age or gender. "
+    ui.level_top(level, "Your answers go to the same computer that scores the bank's customers. It never asks your age or gender. "
                         "650 or more is a yes.")
     QUESTIONS = [
         ("limit", "How big is your card limit?", "The limit is the most you can spend on the card.", {"🐣 Small": 50000, "🐥 Medium": 150000, "🦅 Big": 400000}),
@@ -247,7 +266,7 @@ elif level == "selfcheck":
 
 # =====================================================================
 elif level == "detective":
-    ui.level_top(level, "The thumbs show what the AI liked and disliked. Two of the four moves together push the risk left of the line.")
+    ui.level_top(level, "The thumbs show what the computer liked and disliked. Two of the four moves together push the risk left of the line.")
 
     @st.cache_data(show_spinner="Opening the case files...")
     def flip_cases(want: int = 8) -> list[int]:
@@ -279,7 +298,7 @@ elif level == "detective":
     p_now = float(risk_of([after(row, *g["picks"]) if full else row])[0])
     flipped = p_now < core["threshold"]
     if not g["picks"]:
-        ui.say("👎 shows what worries the AI. Pick 2 moves to push the face left of the line.")
+        ui.say("👎 shows what worries the computer. Pick 2 moves to push the face left of the line.")
     elif not full:
         ui.say("Good. Now pick one more!", "hello")
     elif g["tries"] >= 3:
@@ -302,52 +321,56 @@ elif level == "detective":
             st.session_state.case = number + 1
             ui.again(level)
         st.button("🗂️ Another customer", width="stretch", on_click=new_case)
-    with st.expander("🔬 Inside the AI's decision"):
+    with st.expander("🔬 Inside the computer's decision"):
         model_details(row, "detective")
 
 # =====================================================================
 elif level == "fairness":
-    ui.level_top(level, "Each circle is 1 in 10 people. Fair means every age group gets a yes about as often. "
-                        "The cost light turns red when the bank loses too much on unpaid loans or on good customers it turned away.")
-    p, thr0, ages = core["p"], core["threshold"], core["groups"]["AGE"]
-    y = core["test"][TARGET].to_numpy()
-    base_cost = models.expected_cost(y, p, thr0)
-    cuts = [round(c, 2) for c in np.arange(0.05, 0.46, 0.01)]
-    thr = st.select_slider("How many people get a yes?", cuts, value=round(float(thr0), 2), key="cut",
-                           format_func=lambda c: f"{(p < c).mean():.0%} yes")
-    per_age = st.toggle("🪄 Magic switch: a separate line for each age", key="per_age")
-    if per_age:
-        lines = fairness.group_thresholds(y, p, ages, float((p[y == 0] >= thr).mean()))
-        decline = p >= ages.map(lines).to_numpy()
+    ui.level_top(level, "Each face stands for 1 in 11 real people from 2005 who paid the bank back. "
+                        "Tap the sad ones first, then pick a way to make it fair.")
+    f = fairness_story()
+    g = ui.play(level)
+    if "crowd" not in g:                       # who is standing where: (under 25?, heard a wrong no?)
+        crowd = [(young, i < f["wrong"][young]) for young in (True, False) for i in range(FACES)]
+        g.update(crowd=[crowd[i] for i in np.random.default_rng().permutation(len(crowd))], found=[], tried=[])
+    sad = [i for i, (_, wrong_no) in enumerate(g["crowd"]) if wrong_no]
+    found = {young: sum(g["crowd"][i][0] == young for i in g["found"]) for young in (True, False)}
+    fixed = "same" in g["tried"]
+
+    if len(g["found"]) < len(sad):
+        ui.say(f"Everyone here paid the bank back, but {len(sad)} of them heard no! Tap every sad face." if not g["found"] else
+               f"Nice, that's a yes! {len(sad) - len(g['found'])} to go. Watch the two boxes.", "oops" if not g["found"] else "cheer")
+        with st.container(key="crowd", horizontal=True, horizontal_alignment="center"):
+            for i, (_, wrong_no) in enumerate(g["crowd"]):
+                waiting = wrong_no and i not in g["found"]
+                st.button("😢" if waiting else "😀", key=f"face_{i}", width=58, disabled=not waiting,
+                          on_click=g["found"].append, args=(i,))
+        ui.ages({young: "😀" * n for young, n in found.items()}, "yes, thanks to you")
+    elif not fixed:
+        last = g["tried"][-1] if g["tried"] else None
+        ui.say({None: f"Look! {found[True]} were under 25, only {found[False]} were older. That's unfair. How do we fix it?",
+                "hide": "It was already hidden! The computer guesses from clues, like a small card limit. Try another.",
+                "all": f"The bank would lose about {f['all_yes_cost'] / f['cost']:.0f} times as much money. Try another."}[last],
+               "oops" if last else "think")
+        ui.ages({young: "😢" * n for young, n in found.items()}, "wrong no")
+        for key, label in (("hide", "🙈 Hide everyone's age"), ("all", "🎁 Say yes to everyone"),
+                           ("same", "⚖️ Same chance for good payers of any age")):
+            st.button(label, key=f"fix_{key}", width="stretch", disabled=key in g["tried"], on_click=g["tried"].append, args=(key,))
     else:
-        decline = p >= thr
-    report = fairness.group_report(y, decline.astype(float), ages, 0.5)
-    s = fairness.summary(report)
-    cost = models.expected_cost(y, decline.astype(float), 0.5)
-    for name in ("<25", "25-34", "35-44", "45-59"):          # 60+ has too few people to compare
-        ui.people_row({"<25": "Under 25"}.get(name, name), report.loc[name, "approval_rate"])
-    fair, cheap = s["disparate_impact"] >= 0.8, cost <= base_cost + 0.005
-    if fair:
-        ui.say("Fair, but now it costs the bank too much. Slide back a little.", "think")
-    elif cheap:
-        ui.say("See the top row? Young people hear yes less often. Try the slider or the magic switch!", "oops")
-    else:
-        ui.say("Oh no, both red! Move the slider back towards the middle.", "oops")
-    ui.lights([(fair, "Fair to all ages" if fair else "Unfair to the young"), (cheap, "Costs the bank little" if cheap else "Costs the bank too much")])
-    if fair and cheap:
-        great = s["disparate_impact"] >= 0.9
-        ui.win(level, 3 if great else 2, "Fair to everyone, at almost no cost!" if great else "Both green! One switch can make it even fairer.")
+        ui.ages({young: "😢" * n for young, n in f["after"].items()}, "wrong no")
+        ui.win(level, 4 - len(g["tried"]), "Now both ages get the same chance, and the bank loses no extra money! Mistakes still happen, but fairly.")
     with st.expander("🔬 The numbers, and a legal catch"):
-        st.write(f"Lowest approval rate ÷ highest: **{s['disparate_impact']:.2f}** (0.80 or more passes the four-fifths rule). "
-                 f"Cost per applicant: **{cost:.3f}** (it started at {base_cost:.3f}).")
+        st.write(f"Of the people who really paid back, the model wrongly declines **{f['before_rate'][True]:.0%}** of those under 25 and "
+                 f"**{f['before_rate'][False]:.0%}** of the rest. With a separate cut-off for each age group, both are about "
+                 f"**{f['after_rate'][True]:.0%}**, and the cost per applicant goes from {f['cost']:.3f} to {f['after_cost']:.3f}.")
         st.write("Using age to decide is illegal in many countries, even to be fairer, so a real bank would need legal advice first.")
-        st.dataframe(report.drop(columns=["mean_score"]).style.format(
+        st.dataframe(f["report"].drop(columns=["mean_score"]).style.format(
             {c: "{:.1%}" for c in ["default_rate", "approval_rate", "tpr", "fpr"]} | {"auc": "{:.3f}"}))
 
 # =====================================================================
 elif level == "radar":
     ui.level_top(level, "These are real customers from 2005. Both paid on time from April to June. One stopped paying in October. "
-                        "The AI sees the same three months as you.")
+                        "The computer sees the same three months as you.")
     ROUNDS = 5
     t, pe = core["test_ew"], core["p_ew"]
     y = t[TARGET].to_numpy()
@@ -378,7 +401,7 @@ elif level == "radar":
     if not g["show"]:
         ui.say("Tall bars mean the card is nearly full. Who looks shakier? Tap them!" if done == 0 else "Who will stop paying this time?", "think")
     else:
-        ai_was = "The AI got it too." if g["ai"][-1] and g["you"][-1] else "The AI got it." if g["ai"][-1] else "The AI missed it!" if g["you"][-1] else "The AI missed it too."
+        ai_was = "The computer got it too." if g["ai"][-1] and g["you"][-1] else "The computer got it." if g["ai"][-1] else "The computer missed it!" if g["you"][-1] else "The computer missed it too."
         ui.say(f'{"Yes, you got it!" if g["you"][-1] else "Not this time."} {ai_was}', "cheer" if g["you"][-1] else "oops")
     for name, i, c in zip(("🅰️", "🅱️"), pair, st.columns(2)):
         r = t.iloc[i]
@@ -391,8 +414,8 @@ elif level == "radar":
             st.button("Next pair ▶", type="primary", width="stretch", on_click=g.update, kwargs=dict(show=False))
         else:
             stars = 3 if you >= ai else 2 if you == ai - 1 else 1
-            ui.win(level, stars, "You beat the AI!" if you > ai else "A draw with the AI!" if you == ai else "The AI wins this time. Even it gets many wrong.")
-    with st.expander("🔬 The AI's real watchlist"):
+            ui.win(level, stars, "You beat the computer!" if you > ai else "A draw with the computer!" if you == ai else "The computer wins this time. Even it gets many wrong.")
+    with st.expander("🔬 The computer's real watchlist"):
         share = st.slider("How many customers can the bank call?", 0.02, 0.30, 0.10, 0.01, format="percent")
         m = ew.watchlist_metrics(y[clean_mask], pe[clean_mask], share)
         st.write(f"The **{m['watchlist_size']}** riskiest customers who look fine today. **{m['precision']:.0%}** of them stop paying, "
@@ -462,11 +485,11 @@ elif level == "thinfile":
 elif level == "ethics":
     ui.level_top(level, "Read the card, then tap. Every answer is something this project really checks.")
     CARDS = [                                       # (statement, is it OK?, what this project does)
-        ("The AI looks at your gender before it decides.", False, "Ours never sees it."),
+        ("The computer looks at your gender before it decides.", False, "Ours never sees it."),
         ("The bank says no, but won't tell you why.", False, "Here every no comes with reasons."),
-        ("You can ask a real person to check the AI's no.", True, "Every letter offers this."),
-        ("You pay late, and the AI likes you more.", False, "We blocked this. Paying later never helps your score."),
-        ("The AI can't see your age, so nobody checks if it is fair by age.", False,
+        ("You can ask a real person to check the computer's no.", True, "Every letter offers this."),
+        ("You pay late, and the computer likes you more.", False, "We blocked this. Paying later never helps your score."),
+        ("The computer can't see your age, so nobody checks if it is fair by age.", False,
          "Always check! Ours still says yes less often to under-25s."),
         ("Made-up data is clearly marked as made up.", True, "Like the people in Level 5."),
     ]
@@ -493,7 +516,7 @@ elif level == "ethics":
         else:
             ui.card(f'{"🎉 Right!" if right else "😅 Oops!"} It is <b>{"OK" if is_ok else "not OK"}</b>. {truth}', "good" if right else "bad")
             n = sum(g["right"])
-            ui.win(level, 3 if n == len(CARDS) else 2 if n >= 4 else 1, f"{n} of {len(CARDS)} right. A clever AI still needs rules.")
+            ui.win(level, 3 if n == len(CARDS) else 2 if n >= 4 else 1, f"{n} of {len(CARDS)} right. A clever computer still needs rules.")
     with st.expander("🔬 Run the real checks"):
         if st.button("Run all 12 checks", width="stretch") or st.session_state.get("checked"):
             st.session_state.checked = True
@@ -543,7 +566,7 @@ elif level == "vault":
         ui.win(level, 3, "Every lender has its own lock, so nobody can peek at the others.")
     with st.expander("🔬 Look inside the vaults"):
         mine, theirs = v["store"].open(me, v["keys"][me]), v["store"].open(victim, v["keys"][victim])
-        see, own, log_tab = st.tabs(["👀 What you see", "🧠 Your own AI", "📜 Security log"])
+        see, own, log_tab = st.tabs(["👀 What you see", "🧠 Your own model", "📜 Security log"])
         with see:
             st.write("Your file, opened with your key:")
             st.dataframe(mine.get_table("customers")[["LIMIT_BAL", "PAY_0", "BILL_AMT1", "PAY_AMT1"]].head(4), hide_index=True)
@@ -551,7 +574,7 @@ elif level == "vault":
             st.code(theirs.path("customers").read_bytes()[:96].hex(" ", 2), language=None, wrap_lines=True)
         with own:
             org = st.segmented_control("Lender", list(names), format_func=names.get, default=me, label_visibility="collapsed") or me
-            if st.button(f"Train {names[org]}'s AI on its own customers", width="stretch"):
+            if st.button(f"Train {names[org]}'s model on its own customers", width="stretch"):
                 with st.spinner("Training..."):
                     booster = vault_demo.train_own_model(v["store"].open(org, v["keys"][org]))
                     v["models"][org] = models.evaluate(core["test"][TARGET], booster.predict(core["test"][FEATURES]))["ROC-AUC"]

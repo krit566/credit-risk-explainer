@@ -49,7 +49,7 @@ export default function App() {
       <header>
         <div>
           <h1>Lender model report</h1>
-          <p>Is your credit AI accurate and fair?</p>
+          <p>Is your credit model accurate and fair?</p>
         </div>
         {loaded && <button className="quiet no-print" onClick={restart}>Start over</button>}
       </header>
@@ -95,7 +95,7 @@ function Upload({ busy, onFile, onSample }: { busy: boolean; onFile: (f: File) =
   return (
     <section className="card upload">
       <div className={`drop ${over ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
-        <Penny mood="hello" text="Hi, I'm Penny! Banks use AI to decide who gets a loan. Let's check if one is fair!" />
+        <Penny mood="hello" text="Hi, I'm Penny! Banks use computers to decide who gets a loan. Let's check if one is fair!" />
         <div className="row center">
           <button className="large" disabled={busy} onClick={onSample}>{busy ? "Working..." : "▶ Try the demo"}</button>
           <button className="quiet large" disabled={busy} onClick={() => input.current?.click()}>Use my file</button>
