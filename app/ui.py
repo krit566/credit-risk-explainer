@@ -28,22 +28,15 @@ LEVELS = {                                    # key: (emoji, name)
     "vault": ("🔐", "Hack the bank"),
 }
 
-# What Penny says before a level starts, one bubble at a time: (mood, words)
+# How each level opens: Penny's mood, the goal in one line, and three pictures that tell the story
 INTROS = {
-    "selfcheck": [("talk", "A credit card is borrowed money. The bank watches how you pay it back."),
-                  ("hello", "Tell me about a pretend card, and the bank's computer will give you a score!")],
-    "detective": [("oops", "The bank said no to this person. But a no can become a yes!"),
-                  ("talk", "The computer guesses each person's risk. Low risk means yes. Let's bring it down.")],
-    "fairness": [("think", "A computer can be unfair without meaning to."),
-                 ("talk", "It can say no to good people. Let's find them, and then fix it!")],
-    "radar": [("think", "Some people look fine today, but stop paying later. Can you tell who?"),
-              ("hello", "You and the computer get the same clues. Five rounds. Beat it!")],
-    "thinfile": [("oops", "Never had a loan? Then the bank knows nothing about you, and often says no."),
-                 ("talk", "But the way you use UPI shows your habits. Let's pick good ones!")],
-    "ethics": [("think", "Clever is not the same as fair. Computers need rules."),
-               ("hello", "I'll show you a card. You tell me if it's OK!")],
-    "vault": [("think", "Banks hold private facts about people. Is that data safe?"),
-              ("hello", "Today you're the hacker! Try to steal another bank's list.")],
+    "selfcheck": ("hello", "Let's find your credit score!", [("💳", "You borrow"), ("📅", "You pay back"), ("🎯", "You get a score")]),
+    "detective": ("oops", "Turn this no into a yes!", [("🙋", "Someone asks"), ("❌", "Bank says no"), ("🛠️", "You fix it")]),
+    "fairness": ("think", "Find who was treated unfairly!", [("😀", "They paid back"), ("🚫", "Still heard no"), ("⚖️", "Make it fair")]),
+    "radar": ("hello", "Spot trouble before the computer does!", [("😀😀", "Both look fine"), ("💥", "One stops paying"), ("🕵️", "Guess who")]),
+    "thinfile": ("oops", "Help someone get a first loan!", [("🌱", "Never had a loan"), ("📱", "Has UPI habits"), ("🤝", "Gets a yes")]),
+    "ethics": ("think", "You be the judge!", [("🃏", "See a card"), ("👍👎", "OK or not?"), ("⭐", "Win stars")]),
+    "vault": ("hello", "Be the thief. Try to break in!", [("🥷", "You sneak in"), ("🔐", "Data is locked"), ("🚨", "Will it hold?")]),
 }
 
 # The words a beginner meets in each level
@@ -58,11 +51,12 @@ WORDS = {
     "vault": {"Encryption": "scrambling data, so only the right key can read it."},
 }
 PANELS = {                                    # key: (emoji, name, what happens there)
-    "bank": ("🏦", "Bank", "Lock customer files away"),
-    "game": ("🎮", "Customer", "Learn by playing 7 tiny games"),
-    "connect": ("🔗", "Connect", "Join a customer to a bank"),
-    "dashboard": ("📊", "Dashboard", "See how that customer is doing"),
+    "bank": ("🏦", "Bank", "Lock files away"),
+    "game": ("🎮", "Customer", "Play 7 tiny games"),
+    "connect": ("🔗", "Connect", "Join the two"),
+    "dashboard": ("📊", "Dashboard", "See the result"),
 }
+JOURNEY = ["game", "bank", "connect", "dashboard"]      # the order a beginner should visit them
 MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep"]
 MAX_STARS = 3 * len(LEVELS)
 RANKS = [(0, "Trainee"), (6, "Junior analyst"), (12, "Risk analyst"), (18, "Chief risk officer")]
@@ -74,7 +68,8 @@ def init_state():
     st.session_state.setdefault("page", "home")
     st.session_state.setdefault("stars", {})     # best stars for each finished level
     st.session_state.setdefault("play", {})      # what is happening in each level right now
-    st.session_state.setdefault("intro", {})     # how many of Penny's opening lines were read, by level
+    st.session_state.setdefault("intro", {})     # levels whose opening was seen
+    st.session_state.setdefault("visited", [])   # panels the visitor has finished once
 
 
 def go_to(page: str):
@@ -163,11 +158,6 @@ CSS = f"""
 .dots {{ text-align: center; letter-spacing: .4rem; margin: .2rem 0 .6rem; }}
 .verdict {{ text-align: center; font-size: 1.7rem; font-weight: 800; }}
 .verdict.good {{ color: {GOOD}; }} .verdict.bad {{ color: {BAD}; }}
-.meter {{ position: relative; height: 22px; border-radius: 999px; margin: 1.9rem 0 .3rem;
-         background: linear-gradient(90deg, {GOOD} 0%, #E7C46A 45%, {BAD} 100%); }}
-.meter .mark {{ position: absolute; top: -26px; transform: translateX(-50%); font-size: 1.5rem; line-height: 1; transition: left .8s ease; }}
-.meter .cut {{ position: absolute; top: -4px; width: 4px; height: 30px; background: {MAUVE_DARK}; border-radius: 2px; }}
-.ends {{ display: flex; justify-content: space-between; color: #6B5A6E; font-size: .9rem; }}
 .dial {{ position: relative; width: 240px; height: 120px; margin: .4rem auto 0; overflow: hidden; }}
 .dial .arc {{ position: absolute; width: 240px; height: 240px; border-radius: 50%;
              background: conic-gradient(from 270deg, {BAD} 0deg, #E7C46A 95deg, {GOOD} 180deg, transparent 180deg); }}
@@ -195,11 +185,52 @@ CSS = f"""
 .phone {{ max-width: 320px; margin: .4rem auto .9rem; background: white; border: 6px solid {MAUVE_DARK}; border-radius: 28px;
           padding: 1rem 1.2rem; text-align: center; color: {MAUVE_DARK}; animation: pop .45s ease-out; }}
 .phone p {{ margin: .5rem 0 .2rem; }} .phone ul {{ list-style: none; padding: 0; margin: 0; font-weight: 600; }} .phone li {{ margin: .2rem 0; }}
-.joined {{ display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: 2.6rem; margin: 1.4rem 0; animation: pop .45s ease-out; }}
-.joined span {{ display: flex; flex-direction: column; align-items: center; line-height: 1.2; }} .joined small {{ font-size: 1rem; font-weight: 700; color: {MAUVE_DARK}; }}
-.joined i {{ flex: 1; max-width: 90px; height: 4px; border-radius: 2px; background: {MAUVE}; }}
 .st-key-nav button {{ min-height: 3.6rem; padding: .3rem .1rem; }} .st-key-nav button p {{ font-size: .88rem; }}
 .small {{ color: #6B5A6E; font-size: .9rem; }}
+/* the one thing to do now: Penny's yellow line, and a glow on what to tap */
+.do {{ display: inline-block; background: #FFE08A; border-radius: 12px; padding: .3rem .8rem; margin-top: .35rem; font-size: 1.2rem; font-weight: 800; }}
+.do i {{ display: inline-block; font-style: normal; animation: poke .8s infinite alternate ease-in-out; }}
+.react:empty {{ display: none; }}
+.st-key-act button:not(:disabled), .st-key-win_next button, .st-key-crowd button:not(:disabled) {{ animation: glow 1.5s infinite; border-color: #E5A800; }}
+@keyframes glow {{ 0%, 100% {{ box-shadow: 0 0 0 0 rgba(245,180,0,.75); }} 50% {{ box-shadow: 0 0 0 7px rgba(245,180,0,.18); }} }}
+@keyframes poke {{ to {{ transform: translateX(5px); }} }}
+.comic {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; margin: .9rem 0 .4rem; }}
+.comic div {{ background: white; border: 2px solid {MAUVE_LIGHT}; border-radius: 18px; padding: .9rem .3rem; text-align: center; font-weight: 700;
+             color: {MAUVE_DARK}; line-height: 1.25; animation: pop .5s ease-out backwards; }}
+.comic div:nth-child(2) {{ animation-delay: .5s; }} .comic div:nth-child(3) {{ animation-delay: 1s; border-color: #E5A800; background: #FFF9E5; }}
+.comic b {{ display: block; font-size: 2.5rem; line-height: 1.35; white-space: nowrap; letter-spacing: -.3rem; }}
+.road {{ position: relative; height: 64px; border-radius: 18px; margin: 2.6rem 0 .5rem; overflow: visible; font-weight: 800; color: white;
+        background: linear-gradient(90deg, {GOOD} 0 40%, {BAD} 40% 100%); }}
+.road span {{ position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 1.15rem; opacity: .92; }}
+.road .gate {{ position: absolute; left: 40%; top: -9px; bottom: -9px; width: 6px; margin-left: -3px; background: {MAUVE_DARK}; border-radius: 3px; }}
+.road .who {{ position: absolute; top: -34px; transform: translateX(-50%); font-size: 2.7rem; line-height: 1; transition: left .9s cubic-bezier(.3,1.4,.5,1);
+             filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }}
+.road .was {{ position: absolute; top: -30px; transform: translateX(-50%); font-size: 2.3rem; line-height: 1; opacity: .3; filter: grayscale(1); }}
+.slots {{ display: flex; justify-content: center; align-items: center; gap: .6rem; font-size: 1.5rem; font-weight: 800; color: {MAUVE_DARK}; margin: .3rem 0 .6rem; }}
+.slots div {{ width: 74px; height: 60px; border: 3px dashed {MAUVE}; border-radius: 14px; display: grid; place-items: center; font-size: 1.9rem; background: white; }}
+.slots div.full {{ border-style: solid; background: #FFF6DA; animation: pop .35s ease-out; }}
+.plastic {{ max-width: 330px; margin: .3rem auto .8rem; border-radius: 20px; padding: 1rem 1.2rem; color: white;
+           background: linear-gradient(135deg, {MAUVE_DARK}, {MAUVE} 70%, #B784B3); box-shadow: 0 8px 20px rgba(94,58,92,.25); }}
+.plastic .top {{ display: flex; justify-content: space-between; font-size: 1.6rem; line-height: 1.2; }} .plastic .top b {{ font-size: 1.15rem; align-self: center; }}
+.plastic .fill {{ height: 20px; border-radius: 10px; background: rgba(255,255,255,.25); margin: .8rem 0; overflow: hidden; }}
+.plastic .fill i {{ display: block; height: 100%; background: #FFD54A; border-radius: 10px; transition: width .8s ease; }}
+.plastic .row {{ display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700; }}
+.rings {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; margin: .6rem 0; }}
+.rings div {{ text-align: center; font-weight: 700; color: {MAUVE_DARK}; font-size: .95rem; line-height: 1.3; }}
+.rings b {{ width: 84px; height: 84px; margin: 0 auto .3rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.25rem; }}
+.scene {{ display: block; margin: 0 auto; width: 210px; height: 170px; }}
+.town {{ display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center; gap: .3rem; margin: .6rem 0; }}
+.town > span {{ text-align: center; font-size: 2.9rem; line-height: 1.15; }} .town small {{ display: block; font-size: .95rem; font-weight: 700; color: {MAUVE_DARK}; }}
+.town img {{ width: 120px; height: 120px; }} .town .mid {{ font-size: 2.2rem; }} .town .empty {{ opacity: .35; }}
+.wire {{ height: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, {MAUVE_LIGHT} 0 8px, transparent 8px 16px); }}
+.wire.on {{ background: repeating-linear-gradient(90deg, #E5A800 0 8px, #FFE08A 8px 16px); background-size: 200% 100%; animation: flow 1s infinite linear; }}
+@keyframes flow {{ to {{ background-position: 16px 0; }} }}
+.meterbar {{ height: 12px; border-radius: 6px; background: {MAUVE_LIGHT}; overflow: hidden; margin: .5rem 0 .8rem; }} .meterbar i {{ display: block; height: 100%; background: #F5C542; }}
+.st-key-doors button {{ min-height: 6.6rem; }} .st-key-tiles button {{ min-height: 6rem; }}
+.st-key-doors button p, .st-key-tiles button p {{ line-height: 1.35; }}
+.scenecard {{ text-align: center; font-size: 3.2rem; line-height: 1.3; }}
+.phone .uses {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .3rem; margin: .6rem 0; font-size: .9rem; font-weight: 700; line-height: 1.25; }}
+.phone .uses b {{ display: block; font-size: 1.9rem; }}
 @keyframes pop {{ 0% {{ transform: scale(.8); opacity: 0; }} 70% {{ transform: scale(1.04); }} 100% {{ transform: scale(1); opacity: 1; }} }}
 @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; transition: none !important; }} }}
 </style>
@@ -227,17 +258,25 @@ def penny(mood: str) -> str:
     return f'<img alt="" src="data:image/svg+xml;base64,{base64.b64encode(svg.read_bytes()).decode()}">'
 
 
-def bubble(text: str, mood: str, size: str = "") -> str:
+def bubble(text: str, mood: str, size: str = "", do: str = "") -> str:
+    """Penny's words. `do` is the one thing to do now, in yellow, always in the same place."""
     # The class changes with the words, so the bubble pops again each time she says something new
-    pop = st.session_state.setdefault("pop", {"text": text, "n": 0})
-    if pop["text"] != text:
-        pop.update(text=text, n=1 - pop["n"])
-    return f'<div class="penny {size}">{penny(mood)}<div class="bubble say{pop["n"]}" role="status">{html.escape(text)}</div></div>'
+    pop = st.session_state.setdefault("pop", {"text": text + do, "n": 0})
+    if pop["text"] != text + do:
+        pop.update(text=text + do, n=1 - pop["n"])
+    action = f'<div class="do"><i>👉</i> {html.escape(do)}</div>' if do else ""
+    return (f'<div class="penny {size}">{penny(mood)}<div class="bubble say{pop["n"]}" role="status">'
+            f'<div class="react">{html.escape(text)}</div>{action}</div></div>')
 
 
-def say(text: str, mood: str = "talk"):
-    """Penny's advice for this moment, at the top of the level."""
-    st.session_state.guide.markdown(bubble(text, mood), unsafe_allow_html=True)
+def say(text: str, mood: str = "talk", do: str = ""):
+    """Penny's advice for this moment, at the top of the screen."""
+    st.session_state.guide.markdown(bubble(text, mood, do=do), unsafe_allow_html=True)
+
+
+def act():
+    """A box whose buttons glow: what the visitor should tap now. Use it once on a screen."""
+    return st.container(key="act")
 
 
 def words(level: str):
@@ -246,10 +285,9 @@ def words(level: str):
 
 
 def level_top(level: str, help_text: str):
-    """Home button, stars and help on one line, then Penny. The first time, she explains the level before it starts."""
+    """Home button, stars and help on one line, then Penny. The first time, three pictures explain the level."""
     emoji, name = LEVELS[level]
-    seen, lines = st.session_state.intro, INTROS[level]
-    step = seen.get(level, 0)
+    seen = st.session_state.intro
     with st.container(key="hud", horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
         st.button("🏠", key="home", help="Back to the map", on_click=go_to, args=("game",))
         st.session_state.hud = st.empty()
@@ -259,19 +297,20 @@ def level_top(level: str, help_text: str):
             st.write(help_text)
             st.button("🐷 Explain it again", key="explain", on_click=seen.pop, args=(level, None))
     draw(f'<div class="goal"><h2>{emoji} {html.escape(name)}</h2></div>')
-    if step >= len(lines):
+    if level in seen:
         st.session_state.guide = st.empty()
         return
-    mood, text = lines[step]
-    draw(bubble(text, mood, "large"))
-    last = step == len(lines) - 1
-    if last:
-        words(level)
-    st.button("Let's play ▶" if last else "Next ▶", key="intro_next", type="primary", width="stretch",
-              on_click=seen.__setitem__, args=(level, step + 1))
-    if not last:
-        st.button("Skip", key="intro_skip", type="tertiary", width="stretch", on_click=seen.__setitem__, args=(level, len(lines)))
+    mood, goal, pictures = INTROS[level]
+    comic(pictures)
+    draw(bubble(goal, mood, "large"))
+    with act():
+        st.button("Let's play ▶", key="intro_next", type="primary", width="stretch", on_click=seen.__setitem__, args=(level, True))
     st.stop()
+
+
+def comic(pictures: list[tuple[str, str]]):
+    """Three pictures, one after the other, that tell what is going on."""
+    draw('<div class="comic">' + "".join(f"<div><b>{p}</b>{html.escape(t)}</div>" for p, t in pictures) + "</div>")
 
 
 def win(level: str, stars: int, lesson: str):
@@ -284,60 +323,74 @@ def win(level: str, stars: int, lesson: str):
         st.balloons()
         scroll("setTimeout(() => document.querySelector('.win')?.scrollIntoView({behavior: 'smooth', block: 'center'}), 300)")
     draw(f'<div class="win">{penny("cheer" if stars > 1 else "talk")}<div class="stars">{star_row(stars)}</div><p>{html.escape(lesson)}</p></div>')
-    a, b = st.columns(2)
-    a.button("🔁 Play again", key="again", width="stretch", on_click=again, args=(level,))
     keys = list(LEVELS)
     following = keys[keys.index(level) + 1] if level != keys[-1] else "game"
-    b.button("🏆 Finish" if following == "game" else "Next level ▶", key="next", type="primary", width="stretch",
-             on_click=go_to, args=(following,))
+    with st.container(key="win_next"):
+        st.button("🏆 Finish" if following == "game" else "Next level ▶", key="next", type="primary", width="stretch",
+                  on_click=go_to, args=(following,))
+    st.button("🔁 Play again", key="again", type="tertiary", width="stretch", on_click=again, args=(level,))
 
 
 def panel_top(panel: str, help_text: str):
-    """The four panels in one row, then this panel's name and room for Penny."""
+    """The four panels in one row, then room for Penny. The help waits at the foot of the page."""
     with st.container(key="nav"):
         for (key, (emoji, name, _)), c in zip(PANELS.items(), st.columns(len(PANELS))):
             c.button(f"{emoji}  \n{name}", key=f"nav_{key}", width="stretch", type="primary" if key == panel else "secondary",
                      on_click=go_to, args=(key,))
-    if panel != "game":
-        st.session_state.guide = st.empty()
+    st.session_state.help = help_text
+    st.session_state.guide = st.empty()
+
+
+def help_box():
+    text = st.session_state.pop("help", "")
+    if text:
         with st.popover("❓ What is this?", type="tertiary"):
-            st.write(help_text)
+            st.write(text)
+
+
+def finished(panel: str):
+    if panel not in st.session_state.visited:
+        st.session_state.visited.append(panel)
 
 
 def home():
+    """The four panels as a path: finished ones are ticked, and the next one glows."""
+    done = [k for k in JOURNEY if k in st.session_state.visited or (k == "game" and st.session_state.stars)]
+    following = next((k for k in JOURNEY if k not in done), None)
     draw('<div class="hero"><h1>Credit Quest</h1></div>')
-    draw(bubble("Hi, I'm Penny! Here banks and customers meet. New to this? Start with the game.", "hello", "large"))
-    with st.container(key="start"):
-        st.button("🎮 Play the game", type="primary", width="stretch", on_click=go_to, args=("game",))
+    draw(f'<div class="town"><span>🙋<small>Customer</small></span><i class="wire on"></i>{penny("cheer" if following is None else "hello")}'
+         '<i class="wire on"></i><span>🏦<small>Bank</small></span></div>')
+    draw(f'<div class="center" style="margin-bottom:.8rem"><div class="do"><i>👉</i> {"All done! Tap any box" if following is None else f"Tap box {JOURNEY.index(following) + 1}"}</div></div>')
     with st.container(key="doors"):
-        for key in ("bank", "connect", "dashboard"):
+        spots = [*st.columns(2), *st.columns(2)]
+        for i, (key, spot) in enumerate(zip(JOURNEY, spots), 1):
             emoji, name, what = PANELS[key]
-            st.button(f"{emoji} **{name}**  \n{what}", key=f"door_{key}", width="stretch", on_click=go_to, args=(key,))
-    draw('<p class="center small">A student project for learning. The people are made up. Not real lending advice.</p>')
+            with spot, (act() if key == following else st.container()):
+                st.button(f"{emoji}  \n**{'✅' if key in done else i} {name}**  \n{what}", key=f"door_{key}", width="stretch",
+                          type="primary" if key == following else "secondary", on_click=go_to, args=(key,))
+    draw('<p class="center small">A student project. The people are made up. Not real lending advice.</p>')
 
 
 def game():
     upcoming, started = next_level(), bool(st.session_state.stars)
-    panel_top("game", "")
+    panel_top("game", "Each level is a tiny game about how banks decide. Finish all seven to win every star.")
     if upcoming is None:
-        draw(bubble("You did it! Now you know how a bank's computer thinks.", "cheer", "large"))
+        say("You did it! Now you know how a bank's computer thinks.", "cheer", "Tap 🏦 Bank next")
         draw(f'<div class="hero"><p>🏆 {rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
         if total() < MAX_STARS:
             draw('<p class="center small">Replay a level to win its missing stars.</p>')
     else:
-        draw(bubble(f"Welcome back! Next stop: {LEVELS[upcoming][1]}" if started else
-                    "Banks use computers to decide who gets a loan. I'll show you how, in 7 tiny games.", "hello", "large"))
-        if started:
-            draw(f'<div class="hero"><p>{rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
-        with st.container(key="start"):
-            st.button("▶ Keep playing" if started else "▶ Play with Penny", type="primary", width="stretch",
+        say(f"{rank()} · ⭐ {total()} of {MAX_STARS}" if started else "Learn how banks decide who gets a loan.", "hello", "Tap Play")
+        emoji, name = LEVELS[upcoming]
+        with act():
+            st.button(f"▶ Play {list(LEVELS).index(upcoming) + 1}: {emoji} {name}", key="play_next", type="primary", width="stretch",
                       on_click=go_to, args=(upcoming,))
+    draw(f'<div class="meterbar"><i style="width:{100 * len(st.session_state.stars) / len(LEVELS):.0f}%"></i></div>')
     with st.container(key="map", horizontal=True, horizontal_alignment="center"):
         for i, (key, (emoji, name)) in enumerate(LEVELS.items(), 1):
             won = st.session_state.stars.get(key)
             st.button(f"{emoji}  \n{i}. {name}  \n{'⭐' * won if won else '· · ·'}", key=f"map_{key}", width=155,
                       on_click=go_to, args=(key,))
-    draw('<p class="center small">A student project for learning. Not real lending advice.</p>')
 
 
 # ---------- game pieces ----------
@@ -354,12 +407,60 @@ def verdict(yes: bool, text: str = ""):
     draw(f'<div class="verdict {"good" if yes else "bad"}">{"✅ YES" if yes else "❌ NO"}{" · " + html.escape(text) if text else ""}</div>')
 
 
-def risk_meter(p: float, cutoff: float):
-    """Green (safe) to red (risky), with the bank's line. Left of the line is a yes."""
-    at = lambda v: min(max(v, 0.02), 0.98) * 100  # noqa: E731
-    draw(f'<div class="meter" role="img" aria-label="Risk {p:.0%}. The bank says yes below {cutoff:.0%}.">'
-         f'<div class="cut" style="left:{at(cutoff)}%"></div><div class="mark" style="left:{at(p)}%">{"😀" if p < cutoff else "😟"}</div></div>'
-         f'<div class="ends"><span>🙂 yes, left of the line</span><span>risky</span></div>')
+def risk_road(p: float, cutoff: float, was: float | None = None):
+    """A road with a gate: left of it the bank says yes. The two sides are stretched so that the gate always stands in the same
+    place, so the picture shows which side someone is on and which way they moved, not exact numbers. A grey face marks the start."""
+    at = lambda v: min(max(40 * v / cutoff if v < cutoff else 40 + 60 * (v - cutoff) / (1 - cutoff), 5), 95)  # noqa: E731
+    start = f'<div class="was" style="left:{at(was):.0f}%">😟</div>' if was is not None and abs(at(was) - at(p)) > 3 else ""
+    draw(f'<div class="road" role="img" aria-label="Risk {p:.0%}. The bank says yes below {cutoff:.0%}.">'
+         f'<span style="left:20%">👍 YES</span><span style="left:70%">👎 NO</span><div class="gate"></div>{start}'
+         f'<div class="who" style="left:{at(p):.0f}%">{"😀" if p < cutoff else "😟"}</div></div>')
+
+
+def slots(picks: list[str], length: int):
+    """Empty boxes that fill up with the emoji of each pick."""
+    boxes = [f'<div class="full">{p.split(" ")[0]}</div>' for p in picks] + ["<div></div>"] * (length - len(picks))
+    draw(f'<div class="slots">{"<span>+</span>".join(boxes)}</div>')
+
+
+def credit_card(limit: str = "?", used: float | None = None, paid: str = "?", late: tuple | None = None):
+    """The pretend card, filled in answer by answer."""
+    draw(f'<div class="plastic"><div class="top"><span>💳</span><b>limit {html.escape(limit)}</b></div>'
+         f'<div class="fill"><i style="width:{100 * (used or 0):.0f}%"></i></div>'
+         f'<div class="row"><span>🪙 pays {html.escape(paid)}</span><span>{"⏰ ?" if late is None else "".join("⏰" if m else "✅" for m in reversed(late))}</span></div></div>')
+
+
+def rings(items: list[tuple[str, str, float, bool]]):
+    """Small dials: (value in the middle, what it is, how full, is it good?)."""
+    draw('<div class="rings">' + "".join(
+        f'<div><b style="background:radial-gradient(#FBF7FC 57%,transparent 59%),conic-gradient({GOOD if good else BAD} {share:.0%},#E9E1EA 0)">{value}</b>'
+        f'{"👍" if good else "⚠️"} {html.escape(text)}</div>' for value, text, share, good in items) + "</div>")
+
+
+def vault(mood: str):
+    """The bank's vault: "locked", "alarm" when a wrong key is tried, or "open"."""
+    light = {"locked": "#F5C542", "alarm": BAD, "open": GOOD}[mood]
+    door = ('<g transform="translate(-52 0)"><ellipse cx="105" cy="85" rx="16" ry="56" class="d"/><ellipse cx="101" cy="85" rx="9" ry="42" class="e"/></g>'
+            '<g font-size="30"><text x="86" y="78">📁</text><text x="116" y="78">📁</text><text x="101" y="114">📁</text></g>' if mood == "open" else
+            '<circle cx="115" cy="85" r="56" class="d"/><circle cx="115" cy="85" r="43" class="e"/><g class="wheel"><path d="M115 57v56M87 85h56" stroke="#5E3A5C" '
+            'stroke-width="7" stroke-linecap="round"/><circle cx="115" cy="85" r="13" fill="#F5C542" stroke="#5E3A5C" stroke-width="4"/></g>')
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 180"><style>.d{{fill:#C98BC9;stroke:#5E3A5C;stroke-width:5}}.e{{fill:#E8C3E8;stroke:#5E3A5C;stroke-width:3}}'
+           f'.wheel{{transform-origin:115px 85px;animation:turn 4s infinite ease-in-out}}.shake{{animation:shake .12s 10 alternate}}.lamp{{animation:lamp .35s {"infinite" if mood == "alarm" else "1"} alternate}}'
+           '@keyframes turn{50%{transform:rotate(50deg)}}@keyframes shake{from{transform:translateX(-4px)}to{transform:translateX(4px)}}@keyframes lamp{from{opacity:.2}}'
+           '@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>'
+           f'<g class="{"shake" if mood == "alarm" else ""}"><rect x="30" y="14" width="170" height="146" rx="18" fill="#8E5B8A" stroke="#5E3A5C" stroke-width="5"/>'
+           '<path d="M52 162v12M178 162v12" stroke="#5E3A5C" stroke-width="12" stroke-linecap="round"/>'
+           f'<circle cx="115" cy="85" r="58" fill="#3E2540"/>{door}<circle class="lamp" cx="183" cy="32" r="9" fill="{light}" stroke="#5E3A5C" stroke-width="3"/></g></svg>')
+    words = {"locked": "The vault is locked", "alarm": "Alarm! The wrong key was refused", "open": "The vault is open"}[mood]
+    draw(f'<img class="scene" alt="{words}" src="data:image/svg+xml;base64,{base64.b64encode(svg.encode()).decode()}">')
+
+
+def joining(customer: tuple[str, str] | None, bank_name: str | None, joined: bool = False):
+    """The customer on the left, the bank on the right, and a wire that lights up once they are joined."""
+    face, name = customer or ("👤", "Who?")
+    wire = f'<i class="wire {"on" if joined else ""}"></i>'
+    draw(f'<div class="town"><span class="{"" if customer else "empty"}">{face}<small>{html.escape(name)}</small></span>{wire}'
+         f'<span class="mid">{"🔗" if joined else "❔"}</span>{wire}<span class="{"" if bank_name else "empty"}">🏦<small>{html.escape(bank_name or "Which?")}</small></span></div>')
 
 
 def score_dial(score: int):

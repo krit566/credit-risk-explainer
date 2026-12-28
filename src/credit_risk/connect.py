@@ -21,7 +21,7 @@ from .vault import AccessDenied, OrgVault, VaultStore, _hash, new_master_key
 
 BANKS = {"bank-a": "Bank A", "bank-b": "Bank B", "bank-c": "Bank C"}
 DAYS = 90
-USES = ["💳 how full your card is", "📅 if you pay on time", "🪙 how much you pay back"]
+USES = [("💳", "how full your card is"), ("📅", "if you pay on time"), ("🪙", "how much you pay back")]
 
 # Made-up people. Each list runs from April to September: share of the limit used, and months late.
 PEOPLE = {

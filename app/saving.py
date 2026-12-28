@@ -39,7 +39,7 @@ def visit() -> dict:
     """Everything needed to carry on later, besides the vault files. It is locked before it leaves the app."""
     s = panels.state()
     return dict(master=base64.b64encode(s["master"]).decode(), keys=s["keys"], links=s["links"], bank=s["bank"],
-                stars=st.session_state.stars)
+                stars=st.session_state.stars, visited=st.session_state.visited, step=s["step"])
 
 
 def fingerprint() -> str:
@@ -58,8 +58,9 @@ def load(code: str):
     master = base64.b64decode(saved["master"])
     store = VaultStore(Path(folder.name), master)
     st.session_state.panels = panels.fresh(folder, store, saved["keys"], master) | dict(
-        links=saved["links"], bank=saved["bank"] if saved["bank"] in BANKS else "bank-a")
+        links=saved["links"], bank=saved["bank"] if saved["bank"] in BANKS else "bank-a", step=saved.get("step", 3))
     st.session_state.stars = saved["stars"]
+    st.session_state.visited = saved.get("visited", [])
     st.session_state.save = dict(code=tidy(code), version=version, seen=fingerprint())
 
 
@@ -126,7 +127,7 @@ def box():
         trying(run)
 
     note = st.session_state.pop("save_note", None)
-    with st.container(border=True, key="savebox"):
+    with st.container(border=bool(save), key="savebox"):
         with st.empty():                              # always here, so the code box below keeps its place and stays open
             if note:
                 ui.draw(ui.bubble(note, "cheer" if note.startswith("Welcome") else "think"))
@@ -139,7 +140,8 @@ def box():
                 st.write("This can't be undone.")
                 st.button("Yes, delete it", key="save_delete", on_click=forget)
         else:
-            st.button("💾 Save my banks and stars", key="save_start", width="stretch", on_click=start)
-            with st.expander("🔑 I have a code"), st.form("code", border=False):
-                st.text_input("Your secret code", key="typed_code", placeholder="ABCD-EFGH-JKLM-NPQR", autocomplete="off")
-                st.form_submit_button("Open", key="save_open", type="primary", width="stretch", on_click=reopen)
+            with st.expander("💾 Save, or open a save"):
+                st.button("💾 Save my banks and stars", key="save_start", width="stretch", on_click=start)
+                with st.form("code", border=False):
+                    st.text_input("🔑 I have a code", key="typed_code", placeholder="ABCD-EFGH-JKLM-NPQR", autocomplete="off")
+                    st.form_submit_button("Open", key="save_open", width="stretch", on_click=reopen)

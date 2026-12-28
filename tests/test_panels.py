@@ -1,24 +1,22 @@
 """Walk through the bank, connect and dashboard panels the way a visitor does."""
 import pytest
-from test_game import keys, pytestmark, start, tap  # noqa: F401  (start is a fixture)
+from test_game import keys, pytestmark, said, start, tap  # noqa: F401  (start is a fixture)
 
 
-def said(at):
-    return " ".join(m.value for m in at.markdown)
-
-
-def test_bank_locks_files_and_refuses_the_wrong_key(start):  # noqa: F811
+def test_bank_shows_one_step_at_a_time(start):  # noqa: F811
     at = start("bank")
-    assert "Asha" not in said(at) and "No. 101" in said(at)
+    assert keys(at, "key_") == ["key_other"] and not keys(at, "add_") and "Asha" not in said(at)
     tap(at, "key_other")
-    assert "fit!" in said(at) and "Asha" not in said(at)
+    assert "Wrong key" in said(at) and "Asha" not in said(at) and keys(at, "key_") == ["key_mine"]
     tap(at, "key_mine")
-    assert "Asha" in said(at)
-    tap(at, "bank_bank-c")
+    assert "Asha" in said(at) and keys(at, "add_") == ["add_c105", "add_c106"]
+    tap(at, "add_c105")
+    assert keys(at, "to_connect") and "Asha" not in said(at)
+    tap(at, "bank_bank-c")                        # an empty bank starts by adding a customer
     assert not keys(at, "key_")
-    for who in ("c105", "c106"):
-        tap(at, f"add_{who}")
-    assert not keys(at, "add_") and "No. 105" in said(at)
+    tap(at, "add_c106")
+    assert not keys(at, "add_") and keys(at, "to_connect")
+    assert at.session_state["visited"] == ["bank"]
 
 
 @pytest.mark.parametrize("bank, who, good", [("bank-a", "c101", True), ("bank-a", "c102", False),
@@ -33,6 +31,9 @@ def test_connect_then_both_sides_see_the_dashboard(start, bank, who, good):  # n
     tap(at, "say_yes")
     tap(at, "see")
     assert at.session_state["page"] == "dashboard" and "out of 900" in said(at) and "looked 0 times" in said(at)
+    if keys(at, "boost"):
+        tap(at, "boost")
+        assert "If you do this" in said(at)
     tap(at, "as_bank")
     assert ("✅ YES" in said(at)) == good
     tap(at, "as_customer")

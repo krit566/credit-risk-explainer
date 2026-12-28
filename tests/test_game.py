@@ -1,4 +1,5 @@
 """Play Credit Quest the way a visitor does: tap through every level to a win."""
+import re
 from pathlib import Path
 
 import pytest
@@ -35,14 +36,18 @@ def start():
     return new
 
 
+def said(at):
+    return " ".join(m.value for m in at.markdown if not m.value.startswith("\n<style"))
+
+
 def stars(at, level):
     return at.session_state["stars"].get(level)
 
 
 def test_home_leads_to_the_first_level_and_back(start):
     at = start()
-    next(b for b in at.button if "Play the game" in b.label).click().run()
-    next(b for b in at.button if "Play with Penny" in b.label).click().run()
+    tap(at, "door_game")
+    tap(at, "play_next")
     assert at.session_state["page"] == "selfcheck"
     tap(at, "home")
     assert at.session_state["page"] == "game"
@@ -114,7 +119,6 @@ def test_an_old_ui_module_is_replaced_after_an_update(start):
 
 
 def test_players_never_read_the_word_ai():
-    import re
     for name in ("streamlit_app.py", "ui.py", "panels.py", "saving.py"):
         assert not re.search(r"\bAI\b", (APP.parent / name).read_text(encoding="utf-8")), name
 
@@ -158,13 +162,17 @@ def test_hack_the_bank(start):
 
 
 @pytest.mark.parametrize("level", LEVELS)
-def test_penny_explains_each_level_before_it_starts(start, level):
+def test_pictures_explain_each_level_before_it_starts(start, level):
     at = start(level, intro=True)
-    assert "penny large" in " ".join(m.value for m in at.markdown)
+    assert "comic" in said(at) and "penny large" in said(at)
     tap(at, "intro_next")
-    tap(at, "intro_next")
-    page = " ".join(m.value for m in at.markdown)
-    assert "penny large" not in page and 'class="bubble' in page
+    assert "penny large" not in said(at) and 'class="bubble' in said(at)
     tap(at, "explain")
-    tap(at, "intro_skip")
-    assert "penny large" not in " ".join(m.value for m in at.markdown)
+    assert "penny large" in said(at)
+
+
+@pytest.mark.parametrize("page", ("home", "game", "bank", "connect", "dashboard", *LEVELS))
+def test_every_screen_says_the_one_thing_to_do(start, page):
+    """One yellow instruction, short enough to read at a glance."""
+    lines = re.findall(r'class="do"><i>👉</i> (.*?)</div>', said(start(page)))
+    assert len(lines) == 1 and len(lines[0].split()) <= 9, lines

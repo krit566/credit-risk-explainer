@@ -29,7 +29,7 @@ def state() -> dict:
 
 def fresh(folder, store, keys: dict[str, str], master: bytes) -> dict:
     return dict(folder=folder, store=store, keys=keys, master=master, vaults={}, bank="bank-a", tried=None, note=None,
-                ask_bank=None, ask_who=None, links={}, open=None, viewer="customer")
+                ask_bank=None, ask_who=None, links={}, open=None, viewer="customer", step=0, boost=False)
 
 
 def vault_of(s: dict, bank: str):
@@ -45,9 +45,21 @@ def badge(who: str) -> str:
 
 # ---------- bank ----------
 def bank():
+    """Four small steps the first time, then everything stays open to play with."""
     s = state()
     ui.panel_top("bank", "Banks keep facts about people. Each bank has its own lock, so no bank can read another bank's files. "
                          "Everyone here is made up.")
+    me = s["bank"]
+    other = next(b for b in BANKS if b != me)
+    vault = vault_of(s, me)
+    people = connect.customers(vault)
+    taken = {w for b in BANKS for w in connect.customers(vault_of(s, b))}
+    free = [w for w in PEOPLE if w not in taken]
+    step = s["step"] if people else 2                 # an empty bank starts by adding a customer
+    if step == 2 and not free:
+        step = 3
+    if step == 3:
+        ui.finished("bank")
 
     def pick(b: str):
         s.update(bank=b, tried=None, note=None)
@@ -56,57 +68,66 @@ def bank():
         """Really try to open this bank's vault with that bank's key."""
         try:
             s["store"].open(s["bank"], s["keys"][with_key_of])
-            s.update(tried="mine", note=None)
+            s.update(tried="mine", note=None, step=max(s["step"], 2))
         except AccessDenied:
-            s.update(tried="other", note=None)
+            s.update(tried="other", note=None, step=max(s["step"], 1))
 
     def add(who: str):
         connect.save_customer(vault_of(s, s["bank"]), who)
-        s.update(tried=None, note=f"{PEOPLE[who]['name']}'s file is locked away!")
+        s.update(tried=None, step=3, note=f"{PEOPLE[who]['name']} is locked away!")
 
-    for b, c in zip(BANKS, st.columns(len(BANKS))):
-        c.button(f"🏦 {BANKS[b]}", key=f"bank_{b}", width="stretch", type="primary" if b == s["bank"] else "secondary",
-                 on_click=pick, args=(b,))
-    me = s["bank"]
-    other = next(b for b in BANKS if b != me)
-    vault = vault_of(s, me)
-    people = connect.customers(vault)
+    def to_connect():
+        s.update(ask_bank=me, ask_who=None, note=None)
+        ui.go_to("connect")
+
     opened = s["tried"] == "mine"
+    do = ["Tap the thief's key", f"Tap {BANKS[me]}'s key", "Tap someone to lock away", "Tap Connect"][step]
     if s["note"]:
-        ui.say(s["note"], "cheer")
+        ui.say(s["note"], "cheer", do)
     elif not people:
-        ui.say("This bank is empty. Add its first customer!", "hello")
+        ui.say("This bank is empty.", "hello", do)
     elif opened:
-        ui.say(f"{BANKS[me]}'s own key fits, so it can read its files.", "cheer")
+        ui.say("The right key opens it!", "cheer", do)
     elif s["tried"] == "other":
-        ui.say(f"{BANKS[other]}'s key doesn't fit! And {BANKS[me]} can see somebody tried.", "cheer")
+        ui.say(f"Wrong key! {BANKS[me]} saw the thief.", "cheer", do)
     else:
-        ui.say("These files are locked. Try a key!", "talk")
+        ui.say(f"{BANKS[me]}'s customer files are inside.", "talk", do)
+    ui.dots(["🟣"] * step, 3)
+    ui.vault("open" if opened else "alarm" if s["tried"] == "other" else "locked")
     if people:
         ui.draw('<div class="files">' + "".join(
-            f'<div class="card good"><div class="face">{PEOPLE[w]["face"]}</div><b>{PEOPLE[w]["name"]}</b>'
-            f'<div class="small">card limit {connect.read_customer(vault, w)["limit"]:,}</div></div>' if opened else
-            f'<div class="card {"bad" if s["tried"] == "other" else ""}"><div class="face">🔒</div><b>No. {w[1:]}</b>'
+            f'<div class="card good"><div class="face">{PEOPLE[w]["face"]}</div><b>{PEOPLE[w]["name"]}</b></div>' if opened else
+            f'<div class="card {"bad" if s["tried"] == "other" else ""}"><div class="face">🔒</div>'
             f'<div class="small code">{vault.path(w).read_bytes()[12:17].hex(" ")}</div></div>' for w in people) + "</div>")
-        a, b = st.columns(2)
-        a.button(f"🗝️ {BANKS[me]}'s key", key="key_mine", width="stretch", disabled=opened, on_click=unlock, args=(me,))
-        b.button(f"🥷 {BANKS[other]}'s key", key="key_other", width="stretch", disabled=s["tried"] == "other", on_click=unlock, args=(other,))
-    taken = {w for b in BANKS for w in connect.customers(vault_of(s, b))}
-    free = [w for w in PEOPLE if w not in taken]
-    if free:
-        ui.draw('<div class="step">➕ Add a customer</div>')
-        for w, c in zip(free, st.columns(2)):
-            c.button(badge(w), key=f"add_{w}", width="stretch", on_click=add, args=(w,))
-    if people:
-        def to_connect():
-            s.update(ask_bank=me, ask_who=None, note=None)
-            ui.go_to("connect")
-        st.button("🔗 Connect a customer ▶", key="to_connect", type="primary", width="stretch", on_click=to_connect)
+
+    def keys(columns):
+        for c, key, label, with_key_of, used in ((columns[0], "key_other", f"🥷 {BANKS[other]}'s key", other, s["tried"] == "other"),
+                                                 (columns[1], "key_mine", f"🗝️ {BANKS[me]}'s key", me, opened)):
+            c.button(label, key=key, width="stretch", disabled=used, on_click=unlock, args=(with_key_of,))
+
+    def adding(box):
+        for w, c in zip(free, box.columns(2)):
+            c.button(f"➕ {badge(w)}", key=f"add_{w}", width="stretch", on_click=add, args=(w,))
+
+    if step == 0:
+        ui.act().button(f"🥷 Thief: use {BANKS[other]}'s key", key="key_other", width="stretch", on_click=unlock, args=(other,))
+    elif step == 1:
+        ui.act().button(f"🗝️ Use {BANKS[me]}'s key", key="key_mine", width="stretch", on_click=unlock, args=(me,))
+    elif step == 2:
+        adding(ui.act())
+    else:
+        ui.act().button("🔗 Connect a customer ▶", key="to_connect", type="primary", width="stretch", on_click=to_connect)
+        with st.expander("🧰 Play with the vault"):
+            keys(st.columns(2))
+            if free:
+                adding(st.container())
+    with st.expander("🏦 Visit another bank"):
+        for b, c in zip(BANKS, st.columns(len(BANKS))):
+            c.button(BANKS[b], key=f"bank_{b}", width="stretch", type="primary" if b == me else "secondary", on_click=pick, args=(b,))
     with st.expander("🔬 Security log"):
         st.write("The seal is unbroken." if vault.audit.is_intact() else "⚠️ This log has been edited.")
         log(vault)
         st.caption("Each file is locked with AES-256-GCM and a key only this bank has. How it works: SECURITY.md in the repo.")
-    with st.container(horizontal=True, horizontal_alignment="center"):
         st.link_button("📊 Got your own model? Test it", ui.LENDER_REPORT_URL, type="tertiary")
 
 
@@ -126,49 +147,54 @@ def join():
     def go_back():
         s.update(ask_who=None) if s["ask_who"] else s.update(ask_bank=None)
 
+    def tiles(options):
+        """Big buttons, two or three in a row."""
+        with ui.act(), st.container(key="tiles"):
+            wide = 3 if len(options) == 3 else 2
+            for i in range(0, len(options), wide):
+                for (key, label, off, action, args), c in zip(options[i:i + wide], st.columns(wide)):
+                    c.button(label, key=key, width="stretch", disabled=off, on_click=action, args=args)
+
     if s["ask_bank"] is None:
-        ui.say("Let's join a customer to their bank. Which bank is it?", "hello")
-        for b in BANKS:
-            n = len(connect.customers(vault_of(s, b)))
-            st.button(f"🏦 {BANKS[b]} · {n} customer{'' if n == 1 else 's'}", key=f"ask_{b}", width="stretch", disabled=not n,
-                      on_click=s.update, kwargs=dict(ask_bank=b, said_no=False))
+        ui.say("Join a customer to their bank.", "hello", "Tap a bank")
+        ui.joining(None, None)
+        count = {b: len(connect.customers(vault_of(s, b))) for b in BANKS}
+        tiles([(f"ask_{b}", f"🏦  \n{BANKS[b]}  \n{'👤' * count[b] or 'empty'}", not count[b],
+                lambda b=b: s.update(ask_bank=b, said_no=False), ()) for b in BANKS])
         return
     bank_name = BANKS[s["ask_bank"]]
     vault = vault_of(s, s["ask_bank"])
     if s["ask_who"] is None:
-        ui.say(f"Which {bank_name} customer?", "talk")
-        for w in connect.customers(vault):
-            joined = w in s["links"]
-            st.button(f"{badge(w)}{' · 🔗 connected' if joined else ''}", key=f"who_{w}", width="stretch",
-                      on_click=see if joined else s.update, args=(s, w) if joined else (),
-                      kwargs={} if joined else dict(ask_who=w, said_no=False))
+        ui.say(f"These are {bank_name}'s customers.", "talk", "Tap a customer")
+        ui.joining(None, bank_name)
+        tiles([(f"who_{w}", f"{PEOPLE[w]['face']}  \n{PEOPLE[w]['name']}{'  \n🔗 connected' if w in s['links'] else ''}", False,
+                see if w in s["links"] else lambda s, w: s.update(ask_who=w, said_no=False), (s, w)) for w in connect.customers(vault)])
         st.button("◀ Another bank", key="back", type="tertiary", width="stretch", on_click=go_back)
         return
     who = s["ask_who"]
     name = PEOPLE[who]["name"]
     if who in s["links"]:
-        ui.say(f"Connected! {name} and {bank_name} now see the same dashboard.", "cheer")
-        ui.draw(f'<div class="joined"><span>{PEOPLE[who]["face"]}<small>{name}</small></span><i></i><b>🔗</b><i></i>'
-                f'<span>🏦<small>{bank_name}</small></span></div>')
-        st.button("📊 Open the dashboard ▶", key="see", type="primary", width="stretch", on_click=see, args=(s, who))
+        ui.finished("connect")
+        ui.say("Connected!", "cheer", "Tap Open the dashboard")
+        ui.joining((PEOPLE[who]["face"], name), bank_name, joined=True)
+        ui.act().button("📊 Open the dashboard ▶", key="see", type="primary", width="stretch", on_click=see, args=(s, who))
         return
 
     def yes():
         s["links"][who] = dict(bank=s["ask_bank"], key=connect.say_yes(vault, who))
 
-    ui.say(f"That's fine! No yes, no dashboard. {name} decides." if s.get("said_no") else
-           f"Now you are {name}, and your phone buzzes. What do you say?", "think")
-    uses = "".join(f"<li>{u}</li>" for u in connect.USES)
-    ui.draw(f'<div class="phone"><div class="face">{PEOPLE[who]["face"]}</div><b>Hi {name}! {bank_name} wants to make you a dashboard.</b>'
-            f'<p>It will use:</p><ul>{uses}</ul><p class="small">⏳ Ends after {connect.DAYS} days · ✋ Stop any time</p></div>')
-    a, b = st.columns(2)
+    ui.say("That's fine! No yes, no dashboard." if s.get("said_no") else f"Now you are {name}. Your phone buzzes!", "think", "Tap No or Yes")
+    uses = "".join(f"<span><b>{e}</b>{t}</span>" for e, t in connect.USES)
+    ui.draw(f'<div class="phone"><div class="face">{PEOPLE[who]["face"]}</div><b>{bank_name} wants to see:</b><div class="uses">{uses}</div>'
+            f'<div class="small">⏳ {connect.DAYS} days · ✋ stop any time</div></div>')
+    a, b = ui.act().columns(2)
     a.button("👎 No", key="say_no", width="stretch", on_click=s.update, kwargs=dict(said_no=True))
     b.button("👍 Yes, connect", key="say_yes", type="primary", width="stretch", on_click=yes)
     st.button("◀ Another customer", key="back", type="tertiary", width="stretch", on_click=go_back)
 
 
 def see(s: dict, who: str):
-    s.update(open=who, ask_who=None, viewer="customer")
+    s.update(open=who, ask_who=None, viewer="customer", boost=False)
     ui.go_to("dashboard")
 
 
@@ -179,22 +205,19 @@ def dashboard(score):
     ui.panel_top("dashboard", "The customer and their bank look at the same facts. The score is a toy score, not CIBIL. 650 or more is a yes.")
     links = s["links"]
     if not links:
-        ui.say("Nobody is connected yet. Join a customer to a bank first!", "think")
-        st.button("🔗 Connect a customer ▶", key="to_connect", type="primary", width="stretch", on_click=ui.go_to, args=("connect",))
+        ui.say("Nobody is connected yet.", "think", "Tap Connect")
+        ui.joining(None, None)
+        ui.act().button("🔗 Connect a customer ▶", key="to_connect", type="primary", width="stretch", on_click=ui.go_to, args=("connect",))
         return
     who = s["open"] if s["open"] in links else next(iter(links))
     if len(links) > 1:
         for w, c in zip(links, st.columns(len(links))):
             c.button(badge(w), key=f"open_{w}", width="stretch", type="primary" if w == who else "secondary",
-                     on_click=s.update, kwargs=dict(open=w))
+                     on_click=s.update, kwargs=dict(open=w, boost=False))
     link = links[who]
     bank_name, vault = BANKS[link["bank"]], vault_of(s, link["bank"])
     as_bank = s["viewer"] == "bank"
-    a, b = st.columns(2)
-    a.button(f"{badge(who)} sees", key="as_customer", width="stretch", type="secondary" if as_bank else "primary",
-             on_click=s.update, kwargs=dict(viewer="customer"))
-    b.button(f"🏦 {bank_name} sees", key="as_bank", width="stretch", type="primary" if as_bank else "secondary",
-             on_click=s.update, kwargs=dict(viewer="bank"))
+    tabs = st.container()
     try:
         file = connect.open_dashboard(vault, who, None if as_bank else link["key"])
     except AccessDenied:                              # the yes has ended
@@ -204,21 +227,40 @@ def dashboard(score):
     person, r = file["person"], score(connect.to_row(file["person"]))
     good, name = r["score"] >= 650, person["name"]
     move, gain = r["best"]
+    boosted = s["boost"] and not as_bank and gain >= 5
+    can_boost = gain >= 5 and not as_bank and not boosted
+
+    def side(box, key: str, label: str, viewer: str):
+        box.button(label, key=key, width="stretch", type="primary" if s["viewer"] == viewer else "secondary",
+                   on_click=s.update, kwargs=dict(viewer=viewer, boost=False))
+    a, b = tabs.columns(2)
+    side(a, "as_customer", f"{badge(who)} sees", "customer")
+    with b, (st.container() if as_bank or can_boost else ui.act()):
+        side(st, "as_bank", f"🏦 {bank_name} sees", "bank")
+
     if as_bank:
-        ui.say(f"{name} is doing well. A thank-you would be nice!" if good and not any(person["late"]) else
-               f"{name} is still a yes, but keep an eye on this one." if good else
-               f"{name} may need help. Call before the next bill, kindly!", "cheer" if good else "think")
-        ui.risk_meter(r["risk"], r["line"])
+        ui.finished("dashboard")
+        ui.say(f"{name} is doing well." if good and not any(person["late"]) else f"{name} is a yes. Keep an eye on them." if good else
+               f"{name} may need help. Call kindly, before the next bill!", "cheer" if good else "think")
+        ui.risk_road(r["risk"], r["line"])
         ui.verdict(good, "safe to lend" if good else "help first")
     else:
-        ui.say(f"Great habits, {name}! Keep going." if good and gain < 5 else
-               f"Hi {name}! {'You are a yes.' if good else 'Not a yes yet, but you can fix it.'} Your best next step is below.",
-               "cheer" if good else "hello")
-        ui.score_dial(r["score"])
-        if gain >= 5:
-            ui.draw(f'<div class="word">🚀 <b>{html.escape(move)}</b> could add <b>{gain} points</b></div>')
+        if boosted:
+            ui.say(f"+{gain} points!", "cheer", f"Tap {bank_name} sees")
+        elif can_boost:
+            ui.say(f"Hi {name}! {'You are a yes.' if good else 'Not a yes yet.'}", "cheer" if good else "hello", "Tap the rocket")
+        else:
+            ui.say(f"Great habits, {name}!", "cheer", f"Tap {bank_name} sees")
+        ui.score_dial(r["score"] + (gain if boosted else 0))
+        if can_boost:
+            ui.act().button(f"🚀 Try this: {move}", key="boost", width="stretch", on_click=s.update, kwargs=dict(boost=True))
+        elif boosted:
+            ui.draw(f'<div class="word">🚀 If you do this: <b>{html.escape(move)}</b> · {r["score"]} ➜ <b>{r["score"] + gain}</b></div>')
+    on_time = sum(not n for n in person["late"])
+    ui.rings([(f'{on_time}/6', "months on time", on_time / 6, on_time == 6),
+              (f'{person["used"][-1]:.0%}', "of card used", person["used"][-1], person["used"][-1] <= .5),
+              (f'{person["paid"]:.0%}', "of bill paid", person["paid"], person["paid"] >= .5)])
     ui.six_months(person["used"], person["late"])
-    ui.pushes(r["pushes"])
     if as_bank:
         ui.draw(f'<div class="step small">✅ {name} said yes. It ends on {file["until"]:%d %b %Y}.</div>')
     else:
@@ -231,6 +273,7 @@ def dashboard(score):
             s.update(open=None, ask_bank=link["bank"], ask_who=None)
         st.button("✋ Stop sharing", key="stop", width="stretch", on_click=stop)
     with st.expander("🔬 The numbers, and who looked"):
+        ui.pushes(r["pushes"])
         st.write(f"Risk of not paying: **{r['risk']:.1%}**. The bank says yes below {r['line']:.0%}.")
         st.dataframe(pd.DataFrame({"month": ui.MONTHS, "card used": [f"{u:.0%}" for u in person["used"]],
                                    "months late": person["late"]}), hide_index=True)

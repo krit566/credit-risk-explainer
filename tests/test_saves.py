@@ -100,6 +100,8 @@ def test_connect_save_and_carry_on_elsewhere(start, monkeypatch, url):  # noqa: 
     monkeypatch.setenv("DATABASE_URL", url)
     laptop = start("bank")
     tap(laptop, "save_start")
+    for key in ("key_other", "key_mine"):
+        tap(laptop, key)
     code = laptop.session_state["save"]["code"]
     for key in ("add_c105", "to_connect", "who_c105", "say_yes", "see"):      # saved without another tap
         tap(laptop, key)
@@ -126,4 +128,4 @@ def test_the_app_keeps_working_when_the_database_is_down(start, monkeypatch, tmp
     at = start("bank")
     tap(at, "save_start")
     assert "reach the saved data right now" in " ".join(m.value for m in at.markdown)
-    tap(at, "add_c105")
+    tap(at, "key_other")
