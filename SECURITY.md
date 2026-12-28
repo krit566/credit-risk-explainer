@@ -16,6 +16,19 @@ This is a learning project that has not had an outside security review. Do not p
 
 Each lender's model is trained only on its own customers and locked in its own vault.
 
+## Connecting a customer to a bank (`src/credit_risk/connect.py`)
+
+| Rule | Test (`tests/test_connect.py`) |
+|---|---|
+| No dashboard, for the bank or the customer, until the customer says yes | `test_no_dashboard_without_a_yes` |
+| A customer's key opens only their own dashboard, at their own bank | `test_a_yes_opens_that_dashboard_for_both_sides_only` |
+| The yes ends after 90 days | `test_a_yes_ends_after_90_days` |
+| Only the customer can stop sharing | `test_only_the_customer_can_stop_sharing` |
+| Names and customer keys cannot be read on disk | `test_names_and_keys_are_not_readable_on_disk` |
+
+The bank holds the key to its own vault, so the yes is enforced by the program and shown in the log, not by the encryption.
+The demo has no sign-in: one visitor plays both sides. A real system must check who the customer is before asking them.
+
 ## The lender model report (`web/`)
 
 - The CSV is read and calculated inside the browser. It is not uploaded, stored or logged.

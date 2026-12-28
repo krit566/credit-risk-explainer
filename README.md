@@ -20,7 +20,20 @@ Built on the [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/da
 
 Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model features**. They are joined back only to audit outcomes.
 
-## Credit Quest: the dashboard as a game
+## Credit Quest: one app, four panels
+
+| Panel | What you do | Behind it |
+|---|---|---|
+| 🏦 Bank | Lock customer files away, then try the right key and another bank's key | A separate encrypted vault for each bank |
+| 🎮 Customer | Play the seven games below | The whole project, one level at a time |
+| 🔗 Connect | Join one customer to their bank; the customer says yes or no | `src/credit_risk/connect.py`: a yes that ends after 90 days and can be taken back |
+| 📊 Dashboard | See that customer as the customer, then as the bank | Toy score, reasons, best next step, and who looked |
+
+The banks and customers in these panels are made up, and each visitor's copy is deleted when the visit ends.
+
+![Dashboard for a connected customer](docs/images/credit_quest_dashboard.png)
+
+### The seven games
 
 ![Credit Quest start screen](docs/images/credit_quest_start.png)
 

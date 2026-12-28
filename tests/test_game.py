@@ -41,10 +41,11 @@ def stars(at, level):
 
 def test_home_leads_to_the_first_level_and_back(start):
     at = start()
-    next(b for b in at.button if "Play" in b.label).click().run()
+    next(b for b in at.button if "Play the game" in b.label).click().run()
+    next(b for b in at.button if "Play with Penny" in b.label).click().run()
     assert at.session_state["page"] == "selfcheck"
     tap(at, "home")
-    assert at.session_state["page"] == "home"
+    assert at.session_state["page"] == "game"
 
 
 @pytest.mark.parametrize("choice", [0, -1])        # the safest answers, then the riskiest
@@ -114,7 +115,7 @@ def test_an_old_ui_module_is_replaced_after_an_update(start):
 
 def test_players_never_read_the_word_ai():
     import re
-    for name in ("streamlit_app.py", "ui.py"):
+    for name in ("streamlit_app.py", "ui.py", "panels.py"):
         assert not re.search(r"\bAI\b", (APP.parent / name).read_text(encoding="utf-8")), name
 
 

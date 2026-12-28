@@ -1,4 +1,4 @@
-"""Credit Quest: the credit risk explainer as seven short games.
+"""Credit Quest: a bank panel, a customer panel with seven short games, a panel that connects them, and a dashboard.
 
 Run from the repo root:  streamlit run app/streamlit_app.py
 
@@ -17,7 +17,7 @@ import streamlit as st
 
 import ui
 
-# A push updates the hosted files while the server keeps running, and it would go on using the old ui.py
+# A push updates the hosted files while the server keeps running, and it would go on using the old copies
 if getattr(ui, "LOADED", None) != Path(ui.__file__).stat().st_mtime_ns:
     reload(ui)
 
@@ -38,6 +38,11 @@ from sklearn.preprocessing import StandardScaler  # noqa: E402
 
 if find_spec("credit_risk") is None:      # the hosted copy does not install this repo as a package
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+import panels  # noqa: E402
+
+if getattr(panels, "LOADED", None) != Path(panels.__file__).stat().st_mtime_ns:
+    reload(panels)
 
 from credit_risk import early_warning as ew  # noqa: E402
 from credit_risk import ethics, explain, fairness, letters, models, thin_file, vault_demo  # noqa: E402
@@ -182,6 +187,20 @@ def grouped_pushes(row: pd.Series) -> pd.Series:
     return pd.Series({name: sv[cols].sum() for name, cols in FEATURE_GROUPS.items()})
 
 
+def to_score(p: float) -> int:
+    """Toy score: the cut-off sits at 650, so every approval scores 650 or more and every decline below it."""
+    thr = core["threshold"]
+    s = 650 + 250 * (thr - p) / thr if p < thr else 649 - 349 * (p - thr) / (1 - thr)
+    return int(np.clip(round(s), 300, 900))
+
+
+def dashboard_facts(row: pd.Series) -> dict:
+    p = risk_of([row] + [after(row, m) for m in MOVES])
+    gains = {m: to_score(q) - to_score(p[0]) for m, q in zip(MOVES, p[1:])}
+    best = max(gains, key=gains.get)
+    return dict(risk=float(p[0]), score=to_score(p[0]), line=core["threshold"], best=(best, gains[best]), pushes=grouped_pushes(row))
+
+
 def model_details(row: pd.Series, key: str):
     """For the curious: the model's own explanation, and the letter a declined customer would get."""
     row = clean(pd.DataFrame([row])).iloc[0]
@@ -207,6 +226,14 @@ def model_details(row: pd.Series, key: str):
 # =====================================================================
 if level == "home":
     ui.home()
+elif level == "game":
+    ui.game()
+elif level == "bank":
+    panels.bank()
+elif level == "connect":
+    panels.join()
+elif level == "dashboard":
+    panels.dashboard(dashboard_facts)
 
 # =====================================================================
 elif level == "selfcheck":
@@ -234,13 +261,6 @@ elif level == "selfcheck":
         status = [-1 if s == 0 and a["share"] == 1 else s for s in a["late"]]        # -1 means paid in full
         row = pd.Series({"LIMIT_BAL": a["limit"], **dict(zip(PAY_STATUS, status)), **dict.fromkeys(BILLS, bill),
                          **dict.fromkeys(PAYMENTS, bill * a["share"])}, dtype=float)
-        thr = core["threshold"]
-
-        def to_score(p: float) -> int:
-            # Toy score: the cut-off sits at 650, so every approval scores 650+ and every decline below it
-            s = 650 + 250 * (thr - p) / thr if p < thr else 649 - 349 * (p - thr) / (1 - thr)
-            return int(np.clip(round(s), 300, 900))
-
         scores = [to_score(p) for p in risk_of([row] + [after(row, m) for m in MOVES])]
         start, gains = scores[0], {m: s - scores[0] for m, s in zip(MOVES, scores[1:])}
         helpful = {m: gain for m, gain in gains.items() if gain >= 5}

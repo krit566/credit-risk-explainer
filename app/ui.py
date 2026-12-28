@@ -57,6 +57,13 @@ WORDS = {
     "ethics": {"The bank's rules": "what a bank promises its computer will and won't do."},
     "vault": {"Encryption": "scrambling data, so only the right key can read it."},
 }
+PANELS = {                                    # key: (emoji, name, what happens there)
+    "bank": ("🏦", "Bank", "Lock customer files away"),
+    "game": ("🎮", "Customer", "Learn by playing 7 tiny games"),
+    "connect": ("🔗", "Connect", "Join a customer to a bank"),
+    "dashboard": ("📊", "Dashboard", "See how that customer is doing"),
+}
+MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep"]
 MAX_STARS = 3 * len(LEVELS)
 RANKS = [(0, "Trainee"), (6, "Junior analyst"), (12, "Risk analyst"), (18, "Chief risk officer")]
 LENDER_REPORT_URL = "https://lender-model-report.vercel.app"
@@ -177,6 +184,21 @@ CSS = f"""
 .months div {{ width: 44px; background: {MAUVE_LIGHT}; border-radius: 8px; height: 90px; position: relative; }}
 .months div b {{ position: absolute; bottom: 0; left: 0; right: 0; background: {MAUVE}; border-radius: 8px; }}
 .months div span {{ position: absolute; bottom: -20px; width: 100%; text-align: center; font-size: .8rem; color: #6B5A6E; }}
+.months.six {{ height: 130px; gap: .5rem; padding-bottom: 20px; margin-top: 1.6rem; }}
+.months.six div {{ flex: 1; max-width: 60px; min-width: 0; height: 100px; }}
+.months.six em {{ position: absolute; top: -26px; width: 100%; text-align: center; font-style: normal; }}
+.months.six u {{ position: absolute; bottom: 4px; width: 100%; text-align: center; text-decoration: none; color: white; font-size: .78rem; font-weight: 700; }}
+.files {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin: .4rem 0; }}
+.files .card {{ text-align: center; margin: 0; }} .face {{ font-size: 2.4rem; line-height: 1.3; }}
+.code {{ font-family: monospace; }}
+.step {{ text-align: center; font-weight: 700; color: {MAUVE_DARK}; margin: .6rem 0 .2rem; }}
+.phone {{ max-width: 320px; margin: .4rem auto .9rem; background: white; border: 6px solid {MAUVE_DARK}; border-radius: 28px;
+          padding: 1rem 1.2rem; text-align: center; color: {MAUVE_DARK}; animation: pop .45s ease-out; }}
+.phone p {{ margin: .5rem 0 .2rem; }} .phone ul {{ list-style: none; padding: 0; margin: 0; font-weight: 600; }} .phone li {{ margin: .2rem 0; }}
+.joined {{ display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: 2.6rem; margin: 1.4rem 0; animation: pop .45s ease-out; }}
+.joined span {{ display: flex; flex-direction: column; align-items: center; line-height: 1.2; }} .joined small {{ font-size: 1rem; font-weight: 700; color: {MAUVE_DARK}; }}
+.joined i {{ flex: 1; max-width: 90px; height: 4px; border-radius: 2px; background: {MAUVE}; }}
+.st-key-nav button {{ min-height: 3.6rem; padding: .3rem .1rem; }} .st-key-nav button p {{ font-size: .88rem; }}
 .small {{ color: #6B5A6E; font-size: .9rem; }}
 @keyframes pop {{ 0% {{ transform: scale(.8); opacity: 0; }} 70% {{ transform: scale(1.04); }} 100% {{ transform: scale(1); opacity: 1; }} }}
 @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; transition: none !important; }} }}
@@ -229,7 +251,7 @@ def level_top(level: str, help_text: str):
     seen, lines = st.session_state.intro, INTROS[level]
     step = seen.get(level, 0)
     with st.container(key="hud", horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
-        st.button("🏠", key="home", help="Back to the map", on_click=go_to, args=("home",))
+        st.button("🏠", key="home", help="Back to the map", on_click=go_to, args=("game",))
         st.session_state.hud = st.empty()
         draw_hud(level)
         with st.popover("❓", help="Ask Penny"):
@@ -265,14 +287,38 @@ def win(level: str, stars: int, lesson: str):
     a, b = st.columns(2)
     a.button("🔁 Play again", key="again", width="stretch", on_click=again, args=(level,))
     keys = list(LEVELS)
-    following = keys[keys.index(level) + 1] if level != keys[-1] else "home"
-    b.button("🏆 Finish" if following == "home" else "Next level ▶", key="next", type="primary", width="stretch",
+    following = keys[keys.index(level) + 1] if level != keys[-1] else "game"
+    b.button("🏆 Finish" if following == "game" else "Next level ▶", key="next", type="primary", width="stretch",
              on_click=go_to, args=(following,))
 
 
+def panel_top(panel: str, help_text: str):
+    """The four panels in one row, then this panel's name and room for Penny."""
+    with st.container(key="nav"):
+        for (key, (emoji, name, _)), c in zip(PANELS.items(), st.columns(len(PANELS))):
+            c.button(f"{emoji}  \n{name}", key=f"nav_{key}", width="stretch", type="primary" if key == panel else "secondary",
+                     on_click=go_to, args=(key,))
+    if panel != "game":
+        st.session_state.guide = st.empty()
+        with st.popover("❓ What is this?", type="tertiary"):
+            st.write(help_text)
+
+
 def home():
-    upcoming, started = next_level(), bool(st.session_state.stars)
     draw('<div class="hero"><h1>Credit Quest</h1></div>')
+    draw(bubble("Hi, I'm Penny! Here banks and customers meet. New to this? Start with the game.", "hello", "large"))
+    with st.container(key="start"):
+        st.button("🎮 Play the game", type="primary", width="stretch", on_click=go_to, args=("game",))
+    with st.container(key="doors"):
+        for key in ("bank", "connect", "dashboard"):
+            emoji, name, what = PANELS[key]
+            st.button(f"{emoji} **{name}**  \n{what}", key=f"door_{key}", width="stretch", on_click=go_to, args=(key,))
+    draw('<p class="center small">A student project for learning. The people are made up. Not real lending advice.</p>')
+
+
+def game():
+    upcoming, started = next_level(), bool(st.session_state.stars)
+    panel_top("game", "")
     if upcoming is None:
         draw(bubble("You did it! Now you know how a bank's computer thinks.", "cheer", "large"))
         draw(f'<div class="hero"><p>🏆 {rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
@@ -280,7 +326,7 @@ def home():
             draw('<p class="center small">Replay a level to win its missing stars.</p>')
     else:
         draw(bubble(f"Welcome back! Next stop: {LEVELS[upcoming][1]}" if started else
-                    "Hi, I'm Penny! Banks use computers to decide who gets a loan. I'll show you how, in 7 tiny games.", "hello", "large"))
+                    "Banks use computers to decide who gets a loan. I'll show you how, in 7 tiny games.", "hello", "large"))
         if started:
             draw(f'<div class="hero"><p>{rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
         with st.container(key="start"):
@@ -291,8 +337,6 @@ def home():
             won = st.session_state.stars.get(key)
             st.button(f"{emoji}  \n{i}. {name}  \n{'⭐' * won if won else '· · ·'}", key=f"map_{key}", width=155,
                       on_click=go_to, args=(key,))
-    with st.container(horizontal=True, horizontal_alignment="center"):
-        st.link_button("📊 Got your own model? Test it", LENDER_REPORT_URL, type="tertiary")
     draw('<p class="center small">A student project for learning. Not real lending advice.</p>')
 
 
@@ -348,6 +392,13 @@ def customer(name: str, used: list[float], paid: float):
                    for m, u in zip(("Apr", "May", "Jun"), used))
     card(f'<div class="center"><b>{name}</b><div class="small">💳 card used</div><div class="months">{bars}</div><br>'
          f'🪙 pays back <b>{paid:.0%}</b></div>')
+
+
+def six_months(used: list[float], late: list[int]):
+    """How full the card was each month, with an alarm clock on the months that were paid late."""
+    draw('<div class="card"><div class="center small">💳 How full the card was · ⏰ paid late</div><div class="months six">' + "".join(
+        f'<div class="{"late" if n else ""}"><em>{"⏰" if n else ""}</em><b style="height:{min(max(u, 0.02), 1):.0%}"></b>'
+        f'<u>{u:.0%}</u><span>{m}</span></div>' for m, u, n in zip(MONTHS, used, late)) + "</div></div>")
 
 
 def signed_bars(values: pd.Series, up_label: str = "pushes risk up", down_label: str = "pulls risk down"):
