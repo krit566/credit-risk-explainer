@@ -15,8 +15,8 @@ Built on the [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/da
 | Thin-file scoring | On **synthetic** UPI-style data, scores people with no credit history: at a 10% risk tolerance, approves ~60% of applicants a bank would reject today | `notebooks/07_thin_file.ipynb` |
 | Ethics checks | k-anonymity, proxy test, four-fifths and equalized-odds flags, monotonic-constraint test, LLM input and guardrail tests; 10 of 12 checks pass, 2 flagged and explained | `ETHICS.md`, `notebooks/08_ethics.ipynb` |
 | **Separate vault per organization** | Each lender's data and model are encrypted with that lender's own key; four break-in attempts are tested and blocked | `SECURITY.md`, `src/credit_risk/vault.py` |
-| **Lender model report** (web) | Drop in a CSV of past customers with a risk score and see accuracy, fairness and decline reasons, with a cut-off you can drag. The file never leaves the browser | `web/` |
-| **Credit Quest** game dashboard | Seven one-minute games played by tapping, with up to three stars each. The charts and numbers behind each game sit in a closed box at the bottom of the level | `app/streamlit_app.py` |
+| **Lender model report** (web) | Drop in a CSV of past customers with a risk score and see accuracy, fairness and decline reasons, with a cut-off you can drag and Penny as a guide. The file never leaves the browser | `web/` |
+| **Credit Quest** game dashboard | Seven one-minute games played by tapping, with up to three stars each. **Penny**, an animated piggy bank, explains each level first, gives hints while you play and says what it taught. The charts and numbers behind each game sit in a closed box at the bottom of the level | `app/streamlit_app.py` |
 
 Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model features**. They are joined back only to audit outcomes.
 
@@ -105,8 +105,8 @@ src/credit_risk/
 notebooks/01-08     one notebook per step, each ends with its takeaways
 app/                Credit Quest dashboard (streamlit_app.py = levels, ui.py = mauve theme, stars and ranks)
 .streamlit/         theme colours
+scripts/            make_mascot.py draws Penny (web/public/penny, used by both sites), gpu_benchmark.py compares CPU and GPU training
 web/                the lender model report (React, TypeScript, Vite)
-scripts/            gpu_benchmark.py: CPU against GPU training times
 SECURITY.md         what the vaults protect against, and what they do not yet
 ETHICS.md           the ethics checklist with results
 MODEL_CARD.md       what the model is for and where it fails

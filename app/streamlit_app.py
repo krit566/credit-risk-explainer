@@ -189,17 +189,18 @@ elif level == "selfcheck":
     ui.level_top(level, "Your answers go to the same AI that scores the bank's customers. It never asks your age or gender. "
                         "650 or more is a yes.")
     QUESTIONS = [
-        ("limit", "How big is your card limit?", {"🐣 Small": 50000, "🐥 Medium": 150000, "🦅 Big": 400000}),
-        ("use", "How much of it do you use?", {"🌱 A little": 0.1, "🌗 About half": 0.5, "🔥 Nearly all": 0.95}),
-        ("share", "How much of the bill do you pay?", {"💯 All of it": 1.0, "✂️ Half": 0.5, "🤏 The minimum": 0.1, "🙈 Nothing": 0.0}),
+        ("limit", "How big is your card limit?", "The limit is the most you can spend on the card.", {"🐣 Small": 50000, "🐥 Medium": 150000, "🦅 Big": 400000}),
+        ("use", "How much of it do you use?", "Say your limit is 100. Spending 50 is about half.", {"🌱 A little": 0.1, "🌗 About half": 0.5, "🔥 Nearly all": 0.95}),
+        ("share", "How much of the bill do you pay?", "Each month a bill comes. The minimum is the least you must pay.", {"💯 All of it": 1.0, "✂️ Half": 0.5, "🤏 The minimum": 0.1, "🙈 Nothing": 0.0}),
         # months late for September back to April
-        ("late", "Paid late in the last 6 months?", {"😇 Never": (0, 0, 0, 0, 0, 0), "😬 Once": (0, 0, 1, 0, 0, 0),
+        ("late", "Paid late in the last 6 months?", "Every bill has a last date. Late means paying after it.", {"😇 Never": (0, 0, 0, 0, 0, 0), "😬 Once": (0, 0, 1, 0, 0, 0),
                                                      "😰 A few times": (1, 2, 0, 0, 2, 0), "🚨 I'm late now": (2, 2, 2, 0, 0, 0)}),
     ]
     g = ui.play(level, answers={}, tried=[])
     a = g["answers"]
     if len(a) < len(QUESTIONS):
-        key, question, options = QUESTIONS[len(a)]
+        key, question, tip, options = QUESTIONS[len(a)]
+        ui.say(tip)
         ui.dots(["🟣"] * len(a), len(QUESTIONS))
         ui.card(question, "big")
         for name, value in options.items():
@@ -224,8 +225,12 @@ elif level == "selfcheck":
         ui.score_dial(now)
         ui.verdict(now >= 650, "the bank would lend to you" if now >= 650 else "not yet")
         best = max(helpful, key=helpful.get) if helpful else None
-        if best and not any(helpful[m] == helpful[best] for m in g["tried"]):
-            st.markdown("#### ⚡ Which power-up helps you most?")
+        if last:
+            ui.say(f"+{helpful[last]} points! But another power-up is even stronger.", "think")
+        elif now >= 650:
+            ui.say("650 or more is a yes! Now guess: which power-up adds the most points?", "cheer")
+        else:
+            ui.say("Under 650 is a no, but we can fix it! Which power-up adds the most points?", "oops")
         for pair in (list(helpful)[:2], list(helpful)[2:]):
             for m, c in zip(pair, st.columns(2)):
                 tried = m in g["tried"]
@@ -273,15 +278,26 @@ elif level == "detective":
     full = len(g["picks"]) == 2
     p_now = float(risk_of([after(row, *g["picks"]) if full else row])[0])
     flipped = p_now < core["threshold"]
+    if not g["picks"]:
+        ui.say("👎 shows what worries the AI. Pick 2 moves to push the face left of the line.")
+    elif not full:
+        ui.say("Good. Now pick one more!", "hello")
+    elif g["tries"] >= 3:
+        pairs = list(combinations(MOVES, 2))
+        right = pairs[int(np.argmin(risk_of([after(row, *pair) for pair in pairs])))]
+        ui.say(f"Psst, a little hint: {right[0]} is part of the answer.", "think")
+    else:
+        closer = p_now < risk_of([row])[0] - 0.01
+        ui.say("Closer, but not past the line yet. Try another pair." if closer else "Hmm, that didn't help. Try another pair.", "oops")
     ui.pushes(grouped_pushes(row))
     ui.risk_meter(p_now, core["threshold"])
-    ui.verdict(flipped, "" if flipped or not full else "try another pair")
+    ui.verdict(flipped)
     for pair in (list(MOVES)[:2], list(MOVES)[2:]):
         for m, c in zip(pair, st.columns(2)):
             c.button(m, key=f"move_{m}", width="stretch", type="primary" if m in g["picks"] else "secondary",
                      disabled=flipped, on_click=pick, args=(m,))
     if flipped:
-        ui.win(level, max(1, 4 - g["tries"]), "A good bank tells you exactly what would turn a no into a yes.")
+        ui.win(level, max(1, 4 - g["tries"]), "You did it! A good bank always tells you how to turn a no into a yes.")
         def new_case():
             st.session_state.case = number + 1
             ui.again(level)
@@ -299,7 +315,7 @@ elif level == "fairness":
     cuts = [round(c, 2) for c in np.arange(0.05, 0.46, 0.01)]
     thr = st.select_slider("How many people get a yes?", cuts, value=round(float(thr0), 2), key="cut",
                            format_func=lambda c: f"{(p < c).mean():.0%} yes")
-    per_age = st.toggle("🪄 Give each age group its own line", key="per_age")
+    per_age = st.toggle("🪄 Magic switch: a separate line for each age", key="per_age")
     if per_age:
         lines = fairness.group_thresholds(y, p, ages, float((p[y == 0] >= thr).mean()))
         decline = p >= ages.map(lines).to_numpy()
@@ -311,6 +327,12 @@ elif level == "fairness":
     for name in ("<25", "25-34", "35-44", "45-59"):          # 60+ has too few people to compare
         ui.people_row({"<25": "Under 25"}.get(name, name), report.loc[name, "approval_rate"])
     fair, cheap = s["disparate_impact"] >= 0.8, cost <= base_cost + 0.005
+    if fair:
+        ui.say("Fair, but now it costs the bank too much. Slide back a little.", "think")
+    elif cheap:
+        ui.say("See the top row? Young people hear yes less often. Try the slider or the magic switch!", "oops")
+    else:
+        ui.say("Oh no, both red! Move the slider back towards the middle.", "oops")
     ui.lights([(fair, "Fair to all ages" if fair else "Unfair to the young"), (cheap, "Costs the bank little" if cheap else "Costs the bank too much")])
     if fair and cheap:
         great = s["disparate_impact"] >= 0.9
@@ -353,6 +375,11 @@ elif level == "radar":
     ui.dots(["🟢" if ok else "🔴" for ok in g["you"]], ROUNDS)
     ui.draw(f'<div class="verdict">🧑 {you} : {ai} 🤖</div>')
     pair = g["pairs"][min(done, ROUNDS - 1)]
+    if not g["show"]:
+        ui.say("Tall bars mean the card is nearly full. Who looks shakier? Tap them!" if done == 0 else "Who will stop paying this time?", "think")
+    else:
+        ai_was = "The AI got it too." if g["ai"][-1] and g["you"][-1] else "The AI got it." if g["ai"][-1] else "The AI missed it!" if g["you"][-1] else "The AI missed it too."
+        ui.say(f'{"Yes, you got it!" if g["you"][-1] else "Not this time."} {ai_was}', "cheer" if g["you"][-1] else "oops")
     for name, i, c in zip(("🅰️", "🅱️"), pair, st.columns(2)):
         r = t.iloc[i]
         with c:
@@ -360,8 +387,6 @@ elif level == "radar":
             label = f"{name} stops paying" if not g["show"] else "💥 Stopped paying" if y[i] == 1 else "😀 Kept paying"
             st.button(label, key=f"guess_{name}", width="stretch", disabled=g["show"], on_click=guess, args=(i,))
     if g["show"]:
-        ui.draw(f'<div class="center">{"🎉 You got it!" if g["you"][-1] else "😅 Not this time."} '
-                f'The AI was {"right" if g["ai"][-1] else "wrong"}.</div>')
         if len(g["you"]) < ROUNDS:
             st.button("Next pair ▶", type="primary", width="stretch", on_click=g.update, kwargs=dict(show=False))
         else:
@@ -399,13 +424,24 @@ elif level == "thinfile":
     g = ui.play(level, habits=[])
 
     def switch(h: str):
-        g["habits"].remove(h) if h in g["habits"] else g["habits"].append(h)
+        # not a one-line "a if b else c": Streamlit would print its value on the page
+        if h in g["habits"]:
+            g["habits"].remove(h)
+        else:
+            g["habits"].append(h)
 
     person = tf["upi"][thin_file.THIN_FEATURES].median()
     for f, (_, without, with_it) in HABITS.items():
         person[f] = with_it if f in g["habits"] else without
     risk = float(tf["model"].predict_proba(pd.DataFrame([person]))[0, 1])
     ok = risk <= cutoff
+    n = len(g["habits"])
+    if n == 0:
+        ui.say("Tap a good habit and watch the face move. Can you get a yes with just 2?")
+    elif n < 3:
+        ui.say("Look, the face moved! Some habits count much more than others.", "hello")
+    else:
+        ui.say("Psst, a little hint: 🐷 Money left over is a strong one.", "think")
     ui.risk_meter(risk, cutoff)
     ui.verdict(ok)
     keys = list(HABITS)
@@ -414,7 +450,6 @@ elif level == "thinfile":
             c.button(HABITS[f][0], key=f"habit_{f}", width="stretch", type="primary" if f in g["habits"] else "secondary",
                      on_click=switch, args=(f,))
     if ok:
-        n = len(g["habits"])
         ui.win(level, 3 if n <= 2 else 2 if n == 3 else 1,
                "Two habits were enough!" if n <= 2 else f"Yes with {n} habits! Tap some off: can you do it with 2?")
     ui.draw('<p class="center small">🧪 Made-up people. The method is real.</p>')
@@ -446,15 +481,17 @@ elif level == "ethics":
     text, is_ok, truth = CARDS[now]
     ui.card(text, "big")
     if not g["show"]:
+        ui.say("Imagine this happens to you. Is it OK?", "think")
         a, b = st.columns(2)
         a.button("👍 OK", key="ok", width="stretch", on_click=answer, args=(True,))
         b.button("👎 Not OK", key="not_ok", width="stretch", on_click=answer, args=(False,))
     else:
         right = g["right"][-1]
-        ui.card(f'{"🎉 Right!" if right else "😅 Oops!"} It is <b>{"OK" if is_ok else "not OK"}</b>. {truth}', "good" if right else "bad")
+        ui.say(f'{"Right!" if right else "Oops!"} It is {"OK" if is_ok else "not OK"}. {truth}', "cheer" if right else "oops")
         if len(g["right"]) < len(CARDS):
             st.button("Next ▶", type="primary", width="stretch", on_click=g.update, kwargs=dict(show=False))
         else:
+            ui.card(f'{"🎉 Right!" if right else "😅 Oops!"} It is <b>{"OK" if is_ok else "not OK"}</b>. {truth}', "good" if right else "bad")
             n = sum(g["right"])
             ui.win(level, 3 if n == len(CARDS) else 2 if n >= 4 else 1, f"{n} of {len(CARDS)} right. A clever AI still needs rules.")
     with st.expander("🔬 Run the real checks"):
@@ -491,6 +528,9 @@ elif level == "vault":
         g["results"][title] = run(v["store"], v["keys"], me, victim)[0]
 
     held = sum(g["results"].values())
+    left = len(BREAK_INS) - len(g["results"])
+    ui.say("Pick a way in, sneaky one! It's only practice data." if not g["results"] else f"Blocked! {left} more {'way' if left == 1 else 'ways'} to try.",
+           "hello" if not g["results"] else "cheer")
     ui.draw(f'<div class="verdict">🥷 {len(g["results"]) - held} : {held} 🛡️</div>')
     grid = [*st.columns(2), *st.columns(2)]
     for (title, caught), run, c in zip(BREAK_INS, vault_demo.ATTACKS.values(), grid):

@@ -1,4 +1,4 @@
-import { type DragEvent, useEffect, useRef, useState } from "react";
+import { type DragEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Bars, CalibrationChart, ScoreChart } from "./charts";
 import { BadUpload, makeReport } from "./engine";
 import { cheapest, costAt, count, decisions, fairness, findings, guessMapping, headerOf, type Mapping, pct, plain, reasonsAt, target, type Report } from "./report";
@@ -66,6 +66,24 @@ export default function App() {
   );
 }
 
+type Mood = "hello" | "talk" | "think" | "cheer" | "oops";
+
+/** Penny the piggy bank, the same guide as in Credit Quest. The key makes the bubble pop again for each new line. */
+function Penny({ mood, text, children }: { mood: Mood; text: string; children?: ReactNode }) {
+  return (
+    <div className="penny no-print">
+      <img src={`/penny/${mood}.svg`} alt="" width={96} height={96} />
+      <div className="bubble" role="status" key={text}>{text}{children && <div className="row">{children}</div>}</div>
+    </div>
+  );
+}
+
+const TOUR: { mood: Mood; text: string; spot: "chart" | "lamps" | "line" }[] = [
+  { mood: "hello", text: "Each bar is a group of customers. Purple paid their loan back. Orange did not.", spot: "chart" },
+  { mood: "talk", text: "Everyone right of the black line hears no. You can drag that line!", spot: "line" },
+  { mood: "talk", text: "Each dot is a check. Green is good, red needs a look.", spot: "lamps" },
+];
+
 function Upload({ busy, onFile, onSample }: { busy: boolean; onFile: (f: File) => void; onSample: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -77,8 +95,7 @@ function Upload({ busy, onFile, onSample }: { busy: boolean; onFile: (f: File) =
   return (
     <section className="card upload">
       <div className={`drop ${over ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
-        <div className="big" aria-hidden="true">📊</div>
-        <h2>Test a credit AI in one minute</h2>
+        <Penny mood="hello" text="Hi, I'm Penny! Banks use AI to decide who gets a loan. Let's check if one is fair!" />
         <div className="row center">
           <button className="large" disabled={busy} onClick={onSample}>{busy ? "Working..." : "▶ Try the demo"}</button>
           <button className="quiet large" disabled={busy} onClick={() => input.current?.click()}>Use my file</button>
@@ -136,7 +153,7 @@ function Columns({ loaded, busy, onChange, onMake }: { loaded: Loaded; busy: boo
   return (
     <section className="card">
       <h2>Which column is which?</h2>
-      <p className="muted">Here is our guess. Tap to fix it.</p>
+      <Penny mood="think" text="I guessed what your columns mean. Did I get them right? Tap to fix any." />
       <div className="row">{pick("outcome", "What happened (1 did not pay, 0 paid)")}{pick("score", "Risk score (0 to 1)")}</div>
       {toggles("groups", "reasons", "Groups to check for fairness")}
       {toggles("reasons", "groups", "Decline reasons")}
@@ -157,6 +174,13 @@ function ReportView({ r, name, demo }: { r: Report; name: string; demo: boolean 
   const goal = target(r, ratio);
   const extra = costAt(r, index, ratio) / costAt(r, best, ratio) - 1;
   const won = green >= goal && extra <= 0.05;
+  const [step, setStep] = useState(0);
+  const tour = TOUR[step];
+  const advice: [Mood, string] = won
+    ? ["cheer", `Best balance! ${green} of ${checks.length} checks are green at a fair price. Tap a + below to learn what a check means.`]
+    : green >= goal
+      ? ["think", d.approvalRate > 0.5 && index > best ? "Lots of green, but too many unpaid loans. Drag the line left!" : "Green, but too many good customers hear no. Drag the line right!"]
+      : ["oops", `Only ${green} green. You can reach ${goal}. Try moving the line!`];
   const reasons = reasonsAt(r, index);
   const group = r.groups[column];
   const fair = group && fairness(group.groups, index);
@@ -175,7 +199,6 @@ function ReportView({ r, name, demo }: { r: Report; name: string; demo: boolean 
     <>
       <div className="title-row">
         <div>
-          <h2 className="no-print">👆 Drag the line. How green can you get?</h2>
           <h2 className="print-only">{green} of {checks.length} checks passed</h2>
           <p className="muted print-only">{name}, {count(r.rows)} customers, {pct(r.default_rate, 1)} did not pay. Report made on {new Date().toLocaleDateString("en-IN", { dateStyle: "long" })} at a {pct(r.cutoffs[index])} cut-off.</p>
         </div>
@@ -183,11 +206,17 @@ function ReportView({ r, name, demo }: { r: Report; name: string; demo: boolean 
       </div>
 
       <section className="card">
-        <div className={`goal no-print ${won ? "won" : ""}`} role="status">
+        <Penny mood={tour ? tour.mood : advice[0]} text={tour ? tour.text : advice[1]}>
+          {tour && <button onClick={() => setStep(step + 1)}>{step < TOUR.length - 1 ? "Next ▶" : "Let me try ▶"}</button>}
+          {tour && step === 0 && <button className="quiet" onClick={() => setStep(TOUR.length)}>Skip</button>}
+        </Penny>
+        <div className={`goal no-print ${won ? "won" : ""} ${tour?.spot === "lamps" ? "spot" : ""}`}>
           <span className="lamps" aria-hidden="true">{checks.map((c) => <i key={c.title} className={c.ok ? "on" : ""} />)}</span>
-          <b>{won ? `🎉 Best balance! ${green} of ${checks.length} green` : extra > 0.05 && green >= goal ? "Green, but it costs too much. Find a cheaper line!" : `${green} green. Can you reach ${goal}?`}</b>
+          <b>{green} of {checks.length} green</b>
         </div>
-        <ScoreChart r={r} index={index} onChange={setIndex} />
+        <div className={tour && tour.spot !== "lamps" ? `spot spot-${tour.spot}` : ""}>
+          <ScoreChart r={r} index={index} onChange={(i) => { setIndex(i); if (tour?.spot === "line") setStep(step + 1); }} />
+        </div>
         <dl className="tiles">
           <div><dt>👍 Get a yes</dt><dd>{pct(d.approvalRate)}</dd></div>
           <div><dt>💸 Got a yes, didn't pay</dt><dd>{d.approvedDefaultRate === null ? "None" : pct(d.approvedDefaultRate, 1)}</dd></div>

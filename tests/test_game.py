@@ -10,9 +10,13 @@ APP = Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py"
 pytestmark = pytest.mark.skipif(not DATA_PATH.exists(), reason="needs data/credit.csv")
 
 
+LEVELS = ("selfcheck", "detective", "fairness", "radar", "thinfile", "ethics", "vault")
+
+
 def tap(at, key):
     at.button(key=key).click().run()
     assert not at.exception, at.exception
+    assert not [m for m in at.markdown if "None" in m.value], "a stray value was printed on the page"
 
 
 def keys(at, start):
@@ -21,9 +25,10 @@ def keys(at, start):
 
 @pytest.fixture(scope="module")
 def start():
-    def new(level="home"):
+    def new(level="home", intro=False):
         at = AppTest.from_file(str(APP), default_timeout=120)
         at.session_state["page"] = level
+        at.session_state["intro"] = {} if intro else dict.fromkeys(LEVELS, 9)       # 9: Penny's opening lines were read
         at.run()
         assert not at.exception, at.exception
         return at
@@ -111,3 +116,16 @@ def test_hack_the_bank(start):
     assert stars(at, "vault") == 3
     next(b for b in at.button if "Train" in b.label).click().run()
     assert not at.exception
+
+
+@pytest.mark.parametrize("level", LEVELS)
+def test_penny_explains_each_level_before_it_starts(start, level):
+    at = start(level, intro=True)
+    assert "penny large" in " ".join(m.value for m in at.markdown)
+    tap(at, "intro_next")
+    tap(at, "intro_next")
+    page = " ".join(m.value for m in at.markdown)
+    assert "penny large" not in page and 'class="bubble' in page
+    tap(at, "explain")
+    tap(at, "intro_skip")
+    assert "penny large" not in " ".join(m.value for m in at.markdown)

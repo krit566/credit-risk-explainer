@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><style>
+.skin{fill:#C98BC9;stroke:#5E3A5C;stroke-width:4} .line{fill:none;stroke:#5E3A5C;stroke-width:4;stroke-linecap:round}
+.eyes{fill:#5E3A5C;transform-origin:100px 98px;animation:blink 4s infinite} .talk{fill:#5E3A5C;transform-origin:100px 136px;animation:talk .45s 7 alternate}
+.wave{transform-origin:150px 125px;animation:wave .6s infinite alternate ease-in-out} .dot{fill:#E8C3E8;stroke:#5E3A5C;stroke-width:2;animation:fade 1.2s infinite alternate}
+.spark{fill:#F5C542;animation:fade .6s infinite alternate} .sweat{fill:#8CC8EE;stroke:#5E3A5C;stroke-width:2;animation:drip 1.4s infinite}
+.coin{animation:coin 5s infinite} .all{transform-origin:100px 180px}
+.bob{animation:bob 2.4s infinite ease-in-out} .tilt{animation:tilt 3s infinite ease-in-out} .jump{animation:jump .7s infinite ease-out} .shake{animation:shake .4s 4}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}} @keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@keyframes wave{from{transform:rotate(-8deg)}to{transform:rotate(22deg)}} @keyframes fade{from{opacity:.15}to{opacity:1}}
+@keyframes drip{from{transform:translateY(-4px);opacity:1}to{transform:translateY(16px);opacity:0}}
+@keyframes coin{0%,60%{transform:translateY(-46px);opacity:0}66%{opacity:1}80%,100%{transform:translateY(22px);opacity:1}}
+@keyframes bob{50%{transform:translateY(-5px) scale(1.015,.985)}} @keyframes tilt{50%{transform:rotate(5deg)}}
+@keyframes jump{0%,100%{transform:scale(1.05,.94)}50%{transform:translateY(-14px) scale(.97,1.03)}} @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><clipPath id="slot"><rect x="60" y="0" width="80" height="50"/></clipPath></defs>
+<ellipse cx="100" cy="186" rx="52" ry="7" fill="#5E3A5C" opacity=".15"/>
+<g class="all jump">
+<g clip-path="url(#slot)"><g class="coin"><circle cx="100" cy="36" r="13" fill="#F5C542" stroke="#5E3A5C" stroke-width="3"/><path d="M100 29v14" class="line"/></g></g>
+<g class="skin"><rect x="62" y="160" width="22" height="24" rx="8"/><rect x="116" y="160" width="22" height="24" rx="8"/></g>
+<path d="M52 72Q36 38 50 34q18 0 32 20zM148 72q16-34 2-38q-18 0-32 20z" class="skin" stroke-linejoin="round"/>
+<ellipse cx="100" cy="114" rx="62" ry="58" class="skin"/><ellipse cx="82" cy="78" rx="20" ry="9" fill="#E8C3E8" opacity=".7" transform="rotate(-24 82 78)"/>
+<rect x="82" y="58" width="36" height="6" rx="3" fill="#5E3A5C"/>
+<circle cx="60" cy="118" r="9" fill="#F4A9BE"/><circle cx="140" cy="118" r="9" fill="#F4A9BE"/>
+<path d="M69 100q9-12 18 0M113 100q9-12 18 0" class="line"/><ellipse cx="100" cy="117" rx="19" ry="13" fill="#E8C3E8" stroke="#5E3A5C" stroke-width="4"/><g fill="#5E3A5C"><ellipse cx="93" cy="117" rx="3" ry="4.500"/><ellipse cx="107" cy="117" rx="3" ry="4.500"/></g>
+<path class="talk" d="M88 136h24q-2 15-12 15t-12-15z"/><g class="wave"><ellipse cx="34" cy="96" rx="10" ry="19" transform="rotate(-28 34 96)" class="skin"/></g><g class="wave"><ellipse cx="166" cy="100" rx="10" ry="19" transform="rotate(28 166 100)" class="skin"/></g><path class="spark" style="animation-delay:0s" d="M24 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path class="spark" style="animation-delay:0.3s" d="M176 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path class="spark" style="animation-delay:0.6s" d="M18 96l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path class="spark" style="animation-delay:0.45s" d="M184 150l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g></svg>

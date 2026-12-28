@@ -1,8 +1,11 @@
-"""Look and feel for Credit Quest: mauve theme, stars and ranks, and the small HTML pieces of the game.
+"""Look and feel for Credit Quest: mauve theme, Penny the guide, stars and ranks, and the small HTML pieces of the game.
 
 Kept apart from streamlit_app.py so the app file reads as the rules of each level.
 """
+import base64
 import html
+from functools import cache
+from pathlib import Path
 
 import altair as alt
 import pandas as pd
@@ -14,15 +17,44 @@ MAUVE_LIGHT = "#E8D3EA"
 GOOD = "#2F7D5F"
 BAD = "#C0475B"
 
-# key: (emoji, name, the goal in one line)
-LEVELS = {
-    "selfcheck": ("📝", "Your score", "Four taps to get your score. Then find your best power-up."),
-    "detective": ("🔍", "Flip the no", "The bank said no. Pick 2 moves to change its mind."),
-    "fairness": ("⚖️", "Be fair", "Turn both lights green."),
-    "radar": ("📡", "Beat the AI", "One of these two will stop paying. Tap who."),
-    "thinfile": ("🌱", "First loan", "No credit history. Pick the fewest habits that get a yes."),
-    "ethics": ("🛡️", "OK or not OK?", "Is the bank playing fair? You decide."),
-    "vault": ("🔐", "Hack the bank", "Try all 4 break-ins. Does any work?"),
+LEVELS = {                                    # key: (emoji, name)
+    "selfcheck": ("📝", "Your score"),
+    "detective": ("🔍", "Flip the no"),
+    "fairness": ("⚖️", "Be fair"),
+    "radar": ("📡", "Beat the AI"),
+    "thinfile": ("🌱", "First loan"),
+    "ethics": ("🛡️", "OK or not OK?"),
+    "vault": ("🔐", "Hack the bank"),
+}
+
+# What Penny says before a level starts, one bubble at a time: (mood, words)
+INTROS = {
+    "selfcheck": [("talk", "A credit card is borrowed money. The bank watches how you pay it back."),
+                  ("hello", "Tell me about a pretend card, and the bank's AI will give you a score!")],
+    "detective": [("oops", "The bank said no to this person. But a no can become a yes!"),
+                  ("talk", "The AI guesses each person's risk. Low risk means yes. Let's bring it down.")],
+    "fairness": [("think", "An AI can be unfair without meaning to."),
+                 ("talk", "Here are four age groups. Purple dots are people who hear yes. Let's make it fair!")],
+    "radar": [("think", "Some people look fine today, but stop paying later. Can you tell who?"),
+              ("hello", "You and the AI get the same clues. Five rounds. Beat it!")],
+    "thinfile": [("oops", "Never had a loan? Then the bank knows nothing about you, and often says no."),
+                 ("talk", "But the way you use UPI shows your habits. Let's pick good ones!")],
+    "ethics": [("think", "Clever is not the same as fair. AI needs rules."),
+               ("hello", "I'll show you a card. You tell me if it's OK!")],
+    "vault": [("think", "Banks hold private facts about people. Is that data safe?"),
+              ("hello", "Today you're the hacker! Try to steal another bank's list.")],
+}
+
+# The words a beginner meets in each level
+WORDS = {
+    "selfcheck": {"Card limit": "the most you can spend on the card.",
+                  "Minimum": "the small part of the bill you must pay each month."},
+    "detective": {"Risk": "how likely someone is to stop paying."},
+    "fairness": {"Fair": "every group hears yes about as often."},
+    "radar": {"Card used": "how much of the card limit is spent."},
+    "thinfile": {"Credit history": "the record of how you paid back loans before.", "UPI": "paying from your bank account with your phone."},
+    "ethics": {"Rules for AI": "what a bank promises its AI will and won't do."},
+    "vault": {"Encryption": "scrambling data, so only the right key can read it."},
 }
 MAX_STARS = 3 * len(LEVELS)
 RANKS = [(0, "Trainee"), (6, "Junior analyst"), (12, "Risk analyst"), (18, "Chief risk officer")]
@@ -34,6 +66,7 @@ def init_state():
     st.session_state.setdefault("page", "home")
     st.session_state.setdefault("stars", {})     # best stars for each finished level
     st.session_state.setdefault("play", {})      # what is happening in each level right now
+    st.session_state.setdefault("intro", {})     # how many of Penny's opening lines were read, by level
 
 
 def go_to(page: str):
@@ -81,11 +114,24 @@ CSS = f"""
 .st-key-map button p {{ line-height: 1.45; }}
 .st-key-start button p {{ font-size: 1.35rem; }}
 .center {{ text-align: center; }}
-.hero {{ text-align: center; padding: 1.2rem 0 .4rem; }}
-.hero .icon {{ font-size: 4rem; line-height: 1.1; animation: float 3s ease-in-out infinite; }}
+.hero {{ text-align: center; }}
 .hero h1 {{ color: {MAUVE_DARK}; font-size: 2.6rem; padding: 0; margin: 0; }}
 .hero p, .goal p {{ color: #6B5A6E; font-size: 1.15rem; margin: .2rem 0 0; }}
-.goal {{ text-align: center; margin: .2rem 0 .8rem; }}
+.goal {{ text-align: center; margin: 0; }}
+.penny {{ display: flex; align-items: center; gap: .9rem; margin: .6rem 0 .7rem; }}
+.penny img {{ width: 92px; height: 92px; flex: none; }}
+.bubble {{ position: relative; background: white; border: 2px solid {MAUVE}; border-radius: 18px; padding: .7rem 1rem;
+           font-size: 1.08rem; font-weight: 600; line-height: 1.35; color: {MAUVE_DARK}; }}
+.bubble::before {{ content: ""; position: absolute; left: -9px; top: calc(50% - 8px); width: 14px; height: 14px; background: white;
+                   border: solid {MAUVE}; border-width: 0 0 2px 2px; transform: rotate(45deg); }}
+.penny.large {{ flex-direction: column-reverse; gap: 1.1rem; margin: 1rem 0; }}
+.penny.large img {{ width: 190px; height: 190px; }}
+.penny.large .bubble {{ font-size: 1.3rem; text-align: center; padding: 1rem 1.3rem; }}
+.penny.large .bubble::before {{ left: calc(50% - 8px); top: auto; bottom: -9px; border-width: 0 2px 2px 0; }}
+.say0 {{ animation: say0 .35s ease-out; }} .say1 {{ animation: say1 .35s ease-out; }}
+@keyframes say0 {{ from {{ transform: scale(.85); opacity: 0; }} }} @keyframes say1 {{ from {{ transform: scale(.85); opacity: 0; }} }}
+.word {{ background: #FFF6DA; border-radius: 14px; padding: .6rem 1rem; margin: .4rem 0; text-align: center; color: {MAUVE_DARK}; }}
+.win img {{ width: 120px; height: 120px; }}
 .goal h2 {{ color: {MAUVE_DARK}; padding: 0; margin: 0; font-size: 1.8rem; }}
 .hudtext {{ text-align: center; font-weight: 700; color: {MAUVE_DARK}; }}
 /* keep pairs side by side on phones, so a whole round fits on the screen */
@@ -133,7 +179,6 @@ CSS = f"""
 .months div span {{ position: absolute; bottom: -20px; width: 100%; text-align: center; font-size: .8rem; color: #6B5A6E; }}
 .small {{ color: #6B5A6E; font-size: .9rem; }}
 @keyframes pop {{ 0% {{ transform: scale(.8); opacity: 0; }} 70% {{ transform: scale(1.04); }} 100% {{ transform: scale(1); opacity: 1; }} }}
-@keyframes float {{ 50% {{ transform: translateY(-8px); }} }}
 @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; transition: none !important; }} }}
 </style>
 """
@@ -153,27 +198,70 @@ def draw_hud(level: str):
                                   unsafe_allow_html=True)
 
 
+@cache
+def penny(mood: str) -> str:
+    """Penny as an image tag. Her pictures are shared with the lender report; scripts/make_mascot.py draws them."""
+    svg = Path(__file__).resolve().parents[1] / "web" / "public" / "penny" / f"{mood}.svg"
+    return f'<img alt="" src="data:image/svg+xml;base64,{base64.b64encode(svg.read_bytes()).decode()}">'
+
+
+def bubble(text: str, mood: str, size: str = "") -> str:
+    # The class changes with the words, so the bubble pops again each time she says something new
+    pop = st.session_state.setdefault("pop", {"text": text, "n": 0})
+    if pop["text"] != text:
+        pop.update(text=text, n=1 - pop["n"])
+    return f'<div class="penny {size}">{penny(mood)}<div class="bubble say{pop["n"]}" role="status">{html.escape(text)}</div></div>'
+
+
+def say(text: str, mood: str = "talk"):
+    """Penny's advice for this moment, at the top of the level."""
+    st.session_state.guide.markdown(bubble(text, mood), unsafe_allow_html=True)
+
+
+def words(level: str):
+    for word, meaning in WORDS[level].items():
+        draw(f'<div class="word">📖 <b>{word}</b>: {meaning}</div>')
+
+
 def level_top(level: str, help_text: str):
-    """Home button, stars and help on one line, then the goal."""
-    emoji, name, goal = LEVELS[level]
+    """Home button, stars and help on one line, then Penny. The first time, she explains the level before it starts."""
+    emoji, name = LEVELS[level]
+    seen, lines = st.session_state.intro, INTROS[level]
+    step = seen.get(level, 0)
     with st.container(key="hud", horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
         st.button("🏠", key="home", help="Back to the map", on_click=go_to, args=("home",))
         st.session_state.hud = st.empty()
         draw_hud(level)
-        with st.popover("❓"):
+        with st.popover("❓", help="Ask Penny"):
+            words(level)
             st.write(help_text)
-    draw(f'<div class="goal"><h2>{emoji} {html.escape(name)}</h2><p>{html.escape(goal)}</p></div>')
+            st.button("🐷 Explain it again", key="explain", on_click=seen.pop, args=(level, None))
+    draw(f'<div class="goal"><h2>{emoji} {html.escape(name)}</h2></div>')
+    if step >= len(lines):
+        st.session_state.guide = st.empty()
+        return
+    mood, text = lines[step]
+    draw(bubble(text, mood, "large"))
+    last = step == len(lines) - 1
+    if last:
+        words(level)
+    st.button("Let's play ▶" if last else "Next ▶", key="intro_next", type="primary", width="stretch",
+              on_click=seen.__setitem__, args=(level, step + 1))
+    if not last:
+        st.button("Skip", key="intro_skip", type="tertiary", width="stretch", on_click=seen.__setitem__, args=(level, len(lines)))
+    st.stop()
 
 
 def win(level: str, stars: int, lesson: str):
-    """Keep the best result, say what the level taught, and lead on to the next one."""
+    """Keep the best result, let Penny say what the level taught, and lead on to the next one."""
+    st.session_state.guide.empty()                     # she has moved down to the result
     best = st.session_state.stars.get(level, 0)
     if stars > best:
         st.session_state.stars[level] = stars
         draw_hud(level)                                # the count above was drawn before this win
         st.balloons()
         scroll("setTimeout(() => document.querySelector('.win')?.scrollIntoView({behavior: 'smooth', block: 'center'}), 300)")
-    draw(f'<div class="win"><div class="stars">{star_row(stars)}</div><p>{html.escape(lesson)}</p></div>')
+    draw(f'<div class="win">{penny("cheer" if stars > 1 else "talk")}<div class="stars">{star_row(stars)}</div><p>{html.escape(lesson)}</p></div>')
     a, b = st.columns(2)
     a.button("🔁 Play again", key="again", width="stretch", on_click=again, args=(level,))
     keys = list(LEVELS)
@@ -183,19 +271,23 @@ def win(level: str, stars: int, lesson: str):
 
 
 def home():
-    upcoming = next_level()
+    upcoming, started = next_level(), bool(st.session_state.stars)
+    draw('<div class="hero"><h1>Credit Quest</h1></div>')
     if upcoming is None:
-        draw(f'<div class="hero"><div class="icon">🏆</div><h1>You did it!</h1><p>{rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
+        draw(bubble("You did it! Now you know how a bank's AI thinks.", "cheer", "large"))
+        draw(f'<div class="hero"><p>🏆 {rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
         if total() < MAX_STARS:
             draw('<p class="center small">Replay a level to win its missing stars.</p>')
     else:
-        status = f"{rank()} · ⭐ {total()} of {MAX_STARS}" if st.session_state.stars else "Can you outsmart a bank's AI?"
-        draw(f'<div class="hero"><div class="icon">💜</div><h1>Credit Quest</h1><p>{status}</p></div>')
+        draw(bubble(f"Welcome back! Next stop: {LEVELS[upcoming][1]}" if started else
+                    "Hi, I'm Penny! Banks use AI to decide who gets a loan. I'll show you how, in 7 tiny games.", "hello", "large"))
+        if started:
+            draw(f'<div class="hero"><p>{rank()} · ⭐ {total()} of {MAX_STARS}</p></div>')
         with st.container(key="start"):
-            st.button("▶ Keep playing" if st.session_state.stars else "▶ Play", type="primary", width="stretch",
+            st.button("▶ Keep playing" if started else "▶ Play with Penny", type="primary", width="stretch",
                       on_click=go_to, args=(upcoming,))
     with st.container(key="map", horizontal=True, horizontal_alignment="center"):
-        for i, (key, (emoji, name, _)) in enumerate(LEVELS.items(), 1):
+        for i, (key, (emoji, name)) in enumerate(LEVELS.items(), 1):
             won = st.session_state.stars.get(key)
             st.button(f"{emoji}  \n{i}. {name}  \n{'⭐' * won if won else '· · ·'}", key=f"map_{key}", width=155,
                       on_click=go_to, args=(key,))
