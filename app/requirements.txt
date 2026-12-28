@@ -7,3 +7,5 @@ scikit-learn==1.10.0
 lightgbm==4.7.0
 shap==0.54.1
 cryptography==51.0.1
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.11

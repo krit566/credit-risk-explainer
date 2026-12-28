@@ -40,9 +40,11 @@ if find_spec("credit_risk") is None:      # the hosted copy does not install thi
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import panels  # noqa: E402
+import saving  # noqa: E402
 
-if getattr(panels, "LOADED", None) != Path(panels.__file__).stat().st_mtime_ns:
-    reload(panels)
+for part in (panels, saving):
+    if getattr(part, "LOADED", None) != Path(part.__file__).stat().st_mtime_ns:
+        reload(part)
 
 from credit_risk import early_warning as ew  # noqa: E402
 from credit_risk import ethics, explain, fairness, letters, models, thin_file, vault_demo  # noqa: E402
@@ -611,3 +613,8 @@ elif level == "vault":
             log["allowed"] = log["allowed"].map({True: "yes", False: "refused"})
             st.dataframe(log.head(10), hide_index=True)
         st.caption("How it works, and what it does not protect yet: SECURITY.md in the repo.")
+
+# =====================================================================
+if level == "home" or level in ui.PANELS:
+    saving.box()
+saving.keep_up()

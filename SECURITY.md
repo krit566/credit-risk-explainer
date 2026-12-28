@@ -29,6 +29,19 @@ Each lender's model is trained only on its own customers and locked in its own v
 The bank holds the key to its own vault, so the yes is enforced by the program and shown in the log, not by the encryption.
 The demo has no sign-in: one visitor plays both sides. A real system must check who the customer is before asking them.
 
+## Saved visits in the database (`src/credit_risk/saves.py`)
+
+| Rule | Test (`tests/test_saves.py`) |
+|---|---|
+| Every file is locked again before it is sent, with a key made from the visitor's code. The code is never stored | `test_the_database_shows_no_names_keys_or_code` |
+| Only the right code opens a save | `test_a_wrong_code_opens_nothing` |
+| A row that was changed or swapped is refused | `test_a_changed_or_moved_file_is_refused` |
+| An old copy cannot overwrite a newer one | `test_an_old_copy_cannot_overwrite_a_newer_one` |
+| Saves can be deleted, and unused ones go after 90 days | `test_delete_and_clean_up` |
+
+The code works like a password: whoever has it can open, change or delete that save, as the bank and as the customer.
+Separate sign-ins for banks and customers are not built yet, so this is still for made-up customers only.
+
 ## The lender model report (`web/`)
 
 - The CSV is read and calculated inside the browser. It is not uploaded, stored or logged.

@@ -43,9 +43,9 @@ def to_row(person: dict) -> pd.Series:
                       **dict(zip(PAYMENTS, [b * person["paid"] for b in bills]))}, dtype=float)
 
 
-def set_up(root) -> tuple[VaultStore, dict[str, str]]:
+def set_up(root, master_key: bytes | None = None) -> tuple[VaultStore, dict[str, str]]:
     """Three banks, each with its own vault and access key. Two of them already have customers."""
-    store = VaultStore(root, new_master_key())
+    store = VaultStore(root, master_key or new_master_key())
     keys = {bank: store.create(bank) for bank in BANKS}
     for bank, people in START.items():
         vault = store.open(bank, keys[bank])

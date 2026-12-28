@@ -11,6 +11,8 @@ ucimlrepo>=0.0.7
 streamlit>=1.38
 anthropic>=2.20
 cryptography>=43
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
 jupyter>=1.0
 pytest>=8.0
 -e .

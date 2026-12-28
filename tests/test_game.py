@@ -115,7 +115,7 @@ def test_an_old_ui_module_is_replaced_after_an_update(start):
 
 def test_players_never_read_the_word_ai():
     import re
-    for name in ("streamlit_app.py", "ui.py", "panels.py"):
+    for name in ("streamlit_app.py", "ui.py", "panels.py", "saving.py"):
         assert not re.search(r"\bAI\b", (APP.parent / name).read_text(encoding="utf-8")), name
 
 

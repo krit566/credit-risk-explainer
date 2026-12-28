@@ -1,7 +1,7 @@
 """The bank, connect and dashboard panels. The customer panel is the game in streamlit_app.py.
 
 The visitor plays both sides: first the bank, then the customer. Each visitor gets their own banks and made-up
-customers, which are deleted when the visit ends. The rules live in credit_risk.connect; this file draws the screens.
+customers, which are deleted when the visit ends unless they choose to save them (saving.py). The rules live in credit_risk.connect; this file draws the screens.
 """
 import html
 import tempfile
@@ -13,7 +13,7 @@ import streamlit as st
 import ui
 from credit_risk import connect
 from credit_risk.connect import BANKS, PEOPLE
-from credit_risk.vault import AccessDenied
+from credit_risk.vault import AccessDenied, new_master_key
 
 LOADED = Path(__file__).stat().st_mtime_ns      # which version of this file is running; see streamlit_app.py
 
@@ -21,14 +21,22 @@ LOADED = Path(__file__).stat().st_mtime_ns      # which version of this file is 
 def state() -> dict:
     if "panels" not in st.session_state:
         folder = tempfile.TemporaryDirectory(prefix="credit-quest-banks-")     # removed when the session ends
-        store, keys = connect.set_up(Path(folder.name))
-        st.session_state.panels = dict(folder=folder, store=store, keys=keys, bank="bank-a", tried=None, note=None,
-                                       ask_bank=None, ask_who=None, links={}, open=None, viewer="customer")
+        master = new_master_key()
+        store, keys = connect.set_up(Path(folder.name), master)
+        st.session_state.panels = fresh(folder, store, keys, master)
     return st.session_state.panels
 
 
+def fresh(folder, store, keys: dict[str, str], master: bytes) -> dict:
+    return dict(folder=folder, store=store, keys=keys, master=master, vaults={}, bank="bank-a", tried=None, note=None,
+                ask_bank=None, ask_who=None, links={}, open=None, viewer="customer")
+
+
 def vault_of(s: dict, bank: str):
-    return s["store"].open(bank, s["keys"][bank])
+    """Opened once in each visit, so the security log does not fill up with every tap."""
+    if bank not in s["vaults"]:
+        s["vaults"][bank] = s["store"].open(bank, s["keys"][bank])
+    return s["vaults"][bank]
 
 
 def badge(who: str) -> str:

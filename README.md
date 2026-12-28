@@ -29,7 +29,11 @@ Sensitive columns (`SEX`, `AGE`, `EDUCATION`, `MARRIAGE`) are **never model feat
 | 🔗 Connect | Join one customer to their bank; the customer says yes or no | `src/credit_risk/connect.py`: a yes that ends after 90 days and can be taken back |
 | 📊 Dashboard | See that customer as the customer, then as the bank | Toy score, reasons, best next step, and who looked |
 
-The banks and customers in these panels are made up, and each visitor's copy is deleted when the visit ends.
+The banks and customers in these panels are made up, and each visitor's copy is deleted when the visit ends, unless they save it.
+
+**Saving (optional).** Give the app the address of any Postgres database, such as a free [Neon](https://neon.com) one, as the
+`DATABASE_URL` secret (on Streamlit: app settings, then Secrets) or environment variable. A "Save" box then appears. Each save
+gets a random code that opens it on any device. How it is protected: [SECURITY.md](SECURITY.md).
 
 ![Dashboard for a connected customer](docs/images/credit_quest_dashboard.png)
 
