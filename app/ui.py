@@ -11,7 +11,6 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-LOADED = Path(__file__).stat().st_mtime_ns      # which version of this file is running; see streamlit_app.py
 MAUVE = "#8E5B8A"
 MAUVE_DARK = "#5E3A5C"
 MAUVE_LIGHT = "#E8D3EA"

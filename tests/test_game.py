@@ -1,5 +1,6 @@
 """Play Credit Quest the way a visitor does: tap through every level to a win."""
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -110,12 +111,17 @@ def test_the_fair_fix_costs_the_bank_nothing_extra():
     assert models.expected_cost(y, fixed, 0.5) <= models.expected_cost(y, p, thr)
 
 
-def test_an_old_ui_module_is_replaced_after_an_update(start):
-    import ui
-    ages, ui.LOADED = ui.ages, None               # as on the host: the running copy is from before the update
-    del ui.ages
-    at = start("fairness")
-    assert ui.ages is not ages and keys(at, "face_")
+def test_an_update_replaces_every_old_module(start):
+    """As on the host: a visit is under way, then new files arrive while old copies are still in memory."""
+    at = start("connect")
+    tap(at, "ask_bank-a")
+    old = {n: sys.modules[n] for n in ("ui", "panels", "saving", "credit_risk.connect", "credit_risk.vault")}
+    del old["credit_risk.connect"].USES, old["ui"].joining
+    sys.credit_quest_versions = None
+    for key in ("who_c102", "say_yes", "see", "as_bank"):
+        tap(at, key)
+    assert all(sys.modules[n] is not m for n, m in old.items())
+    assert "help first" in said(at)
 
 
 def test_players_never_read_the_word_ai():

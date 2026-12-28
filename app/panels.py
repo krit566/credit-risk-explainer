@@ -13,9 +13,7 @@ import streamlit as st
 import ui
 from credit_risk import connect
 from credit_risk.connect import BANKS, PEOPLE
-from credit_risk.vault import AccessDenied, new_master_key
-
-LOADED = Path(__file__).stat().st_mtime_ns      # which version of this file is running; see streamlit_app.py
+from credit_risk.vault import AccessDenied, VaultStore, new_master_key
 
 
 def state() -> dict:
@@ -24,7 +22,11 @@ def state() -> dict:
         master = new_master_key()
         store, keys = connect.set_up(Path(folder.name), master)
         st.session_state.panels = fresh(folder, store, keys, master)
-    return st.session_state.panels
+    s = st.session_state.panels
+    if type(s["store"]) is not VaultStore:           # the app was updated in the middle of this visit
+        blank = fresh(s["folder"], VaultStore(Path(s["folder"].name), s["master"]), s["keys"], s["master"])
+        s = st.session_state.panels = blank | {k: v for k, v in s.items() if k not in ("store", "vaults")}
+    return s
 
 
 def fresh(folder, store, keys: dict[str, str], master: bytes) -> dict:

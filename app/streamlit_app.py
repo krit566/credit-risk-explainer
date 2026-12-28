@@ -8,18 +8,24 @@ All the real work happens in the credit_risk package; this file only draws the s
 """
 import sys
 import tempfile
-from importlib import reload
 from importlib.util import find_spec
 from itertools import combinations
 from pathlib import Path
 
 import streamlit as st
 
-import ui
+# A push updates the hosted files while the server keeps running, and it would go on using old copies of some of them.
+# So when any project file has changed, all of them are forgotten together and imported again below.
+ROOT = Path(__file__).resolve().parents[1]
+versions = {str(f): f.stat().st_mtime_ns for folder in ("app", "src/credit_risk") for f in sorted((ROOT / folder).glob("*.py"))}
+if getattr(sys, "credit_quest_versions", None) != versions:
+    sys.credit_quest_versions = versions
+    for name in [n for n in sys.modules if n in ("ui", "panels", "saving") or n.split(".")[0] == "credit_risk"]:
+        del sys.modules[name]
+    st.cache_resource.clear()
+    st.cache_data.clear()
 
-# A push updates the hosted files while the server keeps running, and it would go on using the old copies
-if getattr(ui, "LOADED", None) != Path(ui.__file__).stat().st_mtime_ns:
-    reload(ui)
+import ui  # noqa: E402
 
 st.set_page_config(page_title="Credit Quest", page_icon="💜")
 ui.init_state()
@@ -37,14 +43,10 @@ from sklearn.pipeline import make_pipeline  # noqa: E402
 from sklearn.preprocessing import StandardScaler  # noqa: E402
 
 if find_spec("credit_risk") is None:      # the hosted copy does not install this repo as a package
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+    sys.path.insert(0, str(ROOT / "src"))
 
 import panels  # noqa: E402
 import saving  # noqa: E402
-
-for part in (panels, saving):
-    if getattr(part, "LOADED", None) != Path(part.__file__).stat().st_mtime_ns:
-        reload(part)
 
 from credit_risk import early_warning as ew  # noqa: E402
 from credit_risk import ethics, explain, fairness, letters, models, thin_file, vault_demo  # noqa: E402

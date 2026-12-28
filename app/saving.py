@@ -16,8 +16,6 @@ from credit_risk.connect import BANKS
 from credit_risk.saves import KEEP_DAYS, ChangedElsewhere, NoSuchSave, Saves, SavesFull, tidy
 from credit_risk.vault import TamperedData, VaultStore
 
-LOADED = Path(__file__).stat().st_mtime_ns      # which version of this file is running; see streamlit_app.py
-
 
 def address() -> str | None:
     try:
