@@ -8,6 +8,7 @@ All the real work happens in the credit_risk package; this file only draws the s
 """
 import sys
 import tempfile
+from importlib import reload
 from importlib.util import find_spec
 from itertools import combinations
 from pathlib import Path
@@ -15,6 +16,10 @@ from pathlib import Path
 import streamlit as st
 
 import ui
+
+# A push updates the hosted files while the server keeps running, and it would go on using the old ui.py
+if getattr(ui, "LOADED", None) != Path(ui.__file__).stat().st_mtime_ns:
+    reload(ui)
 
 st.set_page_config(page_title="Credit Quest", page_icon="💜")
 ui.init_state()

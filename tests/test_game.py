@@ -104,6 +104,14 @@ def test_the_fair_fix_costs_the_bank_nothing_extra():
     assert models.expected_cost(y, fixed, 0.5) <= models.expected_cost(y, p, thr)
 
 
+def test_an_old_ui_module_is_replaced_after_an_update(start):
+    import ui
+    ages, ui.LOADED = ui.ages, None               # as on the host: the running copy is from before the update
+    del ui.ages
+    at = start("fairness")
+    assert ui.ages is not ages and keys(at, "face_")
+
+
 def test_players_never_read_the_word_ai():
     import re
     for name in ("streamlit_app.py", "ui.py"):
