@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 versions = {str(f): f.stat().st_mtime_ns for folder in ("app", "src/credit_risk") for f in sorted((ROOT / folder).glob("*.py"))}
 if getattr(sys, "credit_quest_versions", None) != versions:
     sys.credit_quest_versions = versions
-    for name in [n for n in sys.modules if n in ("ui", "panels", "saving") or n.split(".")[0] == "credit_risk"]:
+    for name in [n for n in sys.modules if n in ("ui", "panels", "saving", "signin") or n.split(".")[0] == "credit_risk"]:
         del sys.modules[name]
     st.cache_resource.clear()
     st.cache_data.clear()
@@ -47,6 +47,7 @@ if find_spec("credit_risk") is None:      # the hosted copy does not install thi
 
 import panels  # noqa: E402
 import saving  # noqa: E402
+import signin  # noqa: E402
 
 from credit_risk import early_warning as ew  # noqa: E402
 from credit_risk import ethics, explain, fairness, letters, models, thin_file, vault_demo  # noqa: E402
@@ -229,7 +230,7 @@ def model_details(row: pd.Series, key: str):
 
 # =====================================================================
 if level == "home":
-    ui.home()
+    ui.home(signin.door)
 elif level == "game":
     ui.game()
 elif level == "bank":
@@ -238,6 +239,8 @@ elif level == "connect":
     panels.join()
 elif level == "dashboard":
     panels.dashboard(dashboard_facts)
+elif level == "signin":
+    signin.page(dashboard_facts)
 
 # =====================================================================
 elif level == "selfcheck":
@@ -634,5 +637,6 @@ elif level == "vault":
 # =====================================================================
 if level == "home" or level in ui.PANELS:
     saving.box()
+if level in ("home", "signin") or level in ui.PANELS:
     ui.help_box()
 saving.keep_up()

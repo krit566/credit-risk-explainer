@@ -35,6 +35,17 @@ The banks and customers in these panels are made up, and each visitor's copy is 
 `DATABASE_URL` secret (on Streamlit: app settings, then Secrets) or environment variable. A "Save" box then appears. Each save
 gets a random code that opens it on any device. How it is protected: [SECURITY.md](SECURITY.md).
 
+### Separate sign-ins
+
+With a database, the home page also has a **Sign in** button for real accounts, one door for banks and one for customers:
+
+1. A bank makes an account, adds a made-up customer and gets a one-time invite code.
+2. The customer uses the code to make their own account. They see only their own dashboard.
+3. The bank sees that dashboard only after the customer says yes, for 90 days or until the customer stops it.
+
+The yes is a real key, not only a setting: until the customer says yes, the bank has no key that opens the file, even with a
+copy of the whole database. Details and limits: [SECURITY.md](SECURITY.md), code: `src/credit_risk/accounts.py`.
+
 ![Dashboard for a connected customer](docs/images/credit_quest_dashboard.png)
 
 ### The seven games

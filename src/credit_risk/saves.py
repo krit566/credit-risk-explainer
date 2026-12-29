@@ -1,6 +1,7 @@
 """Keep a visitor's banks in a database, so they are still there on the next visit or on another device.
 
-There is no sign-in yet. The visitor gets a random save code instead, and that code is the only way back in:
+This is for the practice panels, where one visitor plays both sides. Real sign-ins are in accounts.py.
+The visitor gets a random save code, and that code is the only way back in:
 - The database row is found by a value made from the code, and every file is locked with a key made from the code.
 - The code itself is never stored, so whoever can read the database can read nothing in it. A lost code cannot be replaced.
 
@@ -67,15 +68,19 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def connect_to(url: str) -> sa.Engine:
+    options = {}
+    if re.match(r"postgres(ql)?://", url):
+        url = re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
+        # The host puts a quiet database to sleep, so old connections are checked before use.
+        # Prepared statements are off because pooled addresses do not support them.
+        options = dict(pool_pre_ping=True, pool_size=3, connect_args=dict(connect_timeout=15, prepare_threshold=None))
+    return sa.create_engine(url, hide_parameters=True, **options)
+
+
 class Saves:
     def __init__(self, url: str):
-        options = {}
-        if re.match(r"postgres(ql)?://", url):
-            url = re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
-            # The host puts a quiet database to sleep, so old connections are checked before use.
-            # Prepared statements are off because pooled addresses do not support them.
-            options = dict(pool_pre_ping=True, pool_size=3, connect_args=dict(connect_timeout=15, prepare_threshold=None))
-        self.db = sa.create_engine(url, hide_parameters=True, **options)
+        self.db = connect_to(url)
         meta.create_all(self.db)
 
     def create(self, folder: Path, visit: dict) -> tuple[str, int]:

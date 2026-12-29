@@ -27,7 +27,7 @@ Each lender's model is trained only on its own customers and locked in its own v
 | Names and customer keys cannot be read on disk | `test_names_and_keys_are_not_readable_on_disk` |
 
 The bank holds the key to its own vault, so the yes is enforced by the program and shown in the log, not by the encryption.
-The demo has no sign-in: one visitor plays both sides. A real system must check who the customer is before asking them.
+In these practice panels one visitor plays both sides. Separate sign-ins are below.
 
 ## Saved visits in the database (`src/credit_risk/saves.py`)
 
@@ -40,7 +40,34 @@ The demo has no sign-in: one visitor plays both sides. A real system must check 
 | Saves can be deleted, and unused ones go after 90 days | `test_delete_and_clean_up` |
 
 The code works like a password: whoever has it can open, change or delete that save, as the bank and as the customer.
-Separate sign-ins for banks and customers are not built yet, so this is still for made-up customers only.
+These saves are for the practice panels. Real accounts are below.
+
+## Separate sign-ins (`src/credit_risk/accounts.py`)
+
+| Rule | Test (`tests/test_accounts.py`) |
+|---|---|
+| A bank lists only its own customers, and a customer opens only their own file | `test_each_side_sees_only_its_own` |
+| A bank opens a file only after that customer's yes | `test_a_bank_needs_the_yes_of_its_own_customer` |
+| Before the yes, the bank has no key to the file, even with a copy of the database. After a stop, the file gets a new lock | `test_the_locks_hold_even_with_the_whole_database` |
+| The yes ends after 90 days | `test_a_yes_ends_after_90_days` |
+| Passwords, invite codes and files cannot be read in the database | `test_the_database_shows_no_passwords_codes_or_files` |
+| Five wrong passwords in a row close that account's door for five minutes | `test_five_wrong_passwords_close_the_door_for_a_while` |
+| Invite codes work once, for seven days | `test_a_code_works_once_and_for_seven_days` |
+
+How it works: each account has an X25519 key pair whose private half is locked with a key made from the password (scrypt).
+Each file has its own random AES-256-GCM key, which is stored only in sealed copies for the invite, the customer and, after a
+yes, the bank.
+
+What this does not cover:
+
+- **Who somebody is.** Anyone can make a bank account under any name, and a bank could use its own invite code and pose as the
+  customer. A real system must check identity. This is one reason it is still for made-up customers only.
+- **What a bank has already seen.** Stopping takes the key away, but not a screenshot.
+- **Lost passwords.** There is no reset, because nobody else can open the locks. There is also no second sign-in step yet.
+- **The running app and its owner.** The app holds the keys of signed-in people in memory, so whoever controls the server or its code
+  could read what they open. Someone who can change the database could also swap a bank's public key before a yes.
+- **Being locked out on purpose.** Someone who knows a sign-in name can keep its door closed with wrong passwords.
+- **Sign-in names and dates.** Bank names, sign-in names, who belongs to which bank, and the times of looks are stored readable.
 
 ## The lender model report (`web/`)
 
@@ -56,5 +83,5 @@ Separate sign-ins for banks and customers are not built yet, so this is still fo
 - **The running program.** Data is readable in memory while it is being used.
 - **Cutting lines off the end of the audit log.** Edits are caught, but removing the newest lines is not. The usual fix is to
   copy the latest seal to a separate system.
-- **People and roles.** There is one access key per lender, with no user accounts, roles, key rotation or rate limits.
+- **People and roles.** Each bank has one shared sign-in, with no separate staff accounts, roles or key rotation.
 - **Backups.** Deleting a data key only works if no backup of it exists.

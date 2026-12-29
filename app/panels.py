@@ -186,13 +186,18 @@ def join():
         s["links"][who] = dict(bank=s["ask_bank"], key=connect.say_yes(vault, who))
 
     ui.say("That's fine! No yes, no dashboard." if s.get("said_no") else f"Now you are {name}. Your phone buzzes!", "think", "Tap No or Yes")
-    uses = "".join(f"<span><b>{e}</b>{t}</span>" for e, t in connect.USES)
-    ui.draw(f'<div class="phone"><div class="face">{PEOPLE[who]["face"]}</div><b>{bank_name} wants to see:</b><div class="uses">{uses}</div>'
-            f'<div class="small">⏳ {connect.DAYS} days · ✋ stop any time</div></div>')
+    request(PEOPLE[who]["face"], bank_name)
     a, b = ui.act().columns(2)
     a.button("👎 No", key="say_no", width="stretch", on_click=s.update, kwargs=dict(said_no=True))
     b.button("👍 Yes, connect", key="say_yes", type="primary", width="stretch", on_click=yes)
     st.button("◀ Another customer", key="back", type="tertiary", width="stretch", on_click=go_back)
+
+
+def request(face: str, bank_name: str):
+    """The question on the customer's phone."""
+    uses = "".join(f"<span><b>{e}</b>{t}</span>" for e, t in connect.USES)
+    ui.draw(f'<div class="phone"><div class="face">{face}</div><b>{bank_name} wants to see:</b><div class="uses">{uses}</div>'
+            f'<div class="small">⏳ {connect.DAYS} days · ✋ stop any time</div></div>')
 
 
 def see(s: dict, who: str):
@@ -201,6 +206,34 @@ def see(s: dict, who: str):
 
 
 # ---------- dashboard ----------
+def bank_view(person: dict, r: dict):
+    """What the bank reads first: how risky this customer is, and what to do."""
+    good, name = r["score"] >= 650, person["name"]
+    ui.say(f"{name} is doing well." if good and not any(person["late"]) else f"{name} is a yes. Keep an eye on them." if good else
+           f"{name} may need help. Call kindly, before the next bill!", "cheer" if good else "think")
+    ui.risk_road(r["risk"], r["line"])
+    ui.verdict(good, "safe to lend" if good else "help first")
+
+
+def boosted(move: str, score: int, gain: int):
+    ui.draw(f'<div class="word">🚀 If you do this: <b>{html.escape(move)}</b> · {score} ➜ <b>{score + gain}</b></div>')
+
+
+def facts(person: dict):
+    on_time = sum(not n for n in person["late"])
+    ui.rings([(f'{on_time}/6', "months on time", on_time / 6, on_time == 6),
+              (f'{person["used"][-1]:.0%}', "of card used", person["used"][-1], person["used"][-1] <= .5),
+              (f'{person["paid"]:.0%}', "of bill paid", person["paid"], person["paid"] >= .5)])
+    ui.six_months(person["used"], person["late"])
+
+
+def numbers(person: dict, r: dict):
+    ui.pushes(r["pushes"])
+    st.write(f"Risk of not paying: **{r['risk']:.1%}**. The bank says yes below {r['line']:.0%}.")
+    st.dataframe(pd.DataFrame({"month": ui.MONTHS, "card used": [f"{u:.0%}" for u in person["used"]],
+                               "months late": person["late"]}), hide_index=True)
+
+
 def dashboard(score):
     """`score` turns a customer's row into their score, risk, reasons, best move and the bank's line."""
     s = state()
@@ -229,8 +262,8 @@ def dashboard(score):
     person, r = file["person"], score(connect.to_row(file["person"]))
     good, name = r["score"] >= 650, person["name"]
     move, gain = r["best"]
-    boosted = s["boost"] and not as_bank and gain >= 5
-    can_boost = gain >= 5 and not as_bank and not boosted
+    did_boost = s["boost"] and not as_bank and gain >= 5
+    can_boost = gain >= 5 and not as_bank and not did_boost
 
     def side(box, key: str, label: str, viewer: str):
         box.button(label, key=key, width="stretch", type="primary" if s["viewer"] == viewer else "secondary",
@@ -242,27 +275,20 @@ def dashboard(score):
 
     if as_bank:
         ui.finished("dashboard")
-        ui.say(f"{name} is doing well." if good and not any(person["late"]) else f"{name} is a yes. Keep an eye on them." if good else
-               f"{name} may need help. Call kindly, before the next bill!", "cheer" if good else "think")
-        ui.risk_road(r["risk"], r["line"])
-        ui.verdict(good, "safe to lend" if good else "help first")
+        bank_view(person, r)
     else:
-        if boosted:
+        if did_boost:
             ui.say(f"+{gain} points!", "cheer", f"Tap {bank_name} sees")
         elif can_boost:
             ui.say(f"Hi {name}! {'You are a yes.' if good else 'Not a yes yet.'}", "cheer" if good else "hello", "Tap the rocket")
         else:
             ui.say(f"Great habits, {name}!", "cheer", f"Tap {bank_name} sees")
-        ui.score_dial(r["score"] + (gain if boosted else 0))
+        ui.score_dial(r["score"] + (gain if did_boost else 0))
         if can_boost:
             ui.act().button(f"🚀 Try this: {move}", key="boost", width="stretch", on_click=s.update, kwargs=dict(boost=True))
-        elif boosted:
-            ui.draw(f'<div class="word">🚀 If you do this: <b>{html.escape(move)}</b> · {r["score"]} ➜ <b>{r["score"] + gain}</b></div>')
-    on_time = sum(not n for n in person["late"])
-    ui.rings([(f'{on_time}/6', "months on time", on_time / 6, on_time == 6),
-              (f'{person["used"][-1]:.0%}', "of card used", person["used"][-1], person["used"][-1] <= .5),
-              (f'{person["paid"]:.0%}', "of bill paid", person["paid"], person["paid"] >= .5)])
-    ui.six_months(person["used"], person["late"])
+        elif did_boost:
+            boosted(move, r["score"], gain)
+    facts(person)
     if as_bank:
         ui.draw(f'<div class="step small">✅ {name} said yes. It ends on {file["until"]:%d %b %Y}.</div>')
     else:
@@ -275,8 +301,5 @@ def dashboard(score):
             s.update(open=None, ask_bank=link["bank"], ask_who=None)
         st.button("✋ Stop sharing", key="stop", width="stretch", on_click=stop)
     with st.expander("🔬 The numbers, and who looked"):
-        ui.pushes(r["pushes"])
-        st.write(f"Risk of not paying: **{r['risk']:.1%}**. The bank says yes below {r['line']:.0%}.")
-        st.dataframe(pd.DataFrame({"month": ui.MONTHS, "card used": [f"{u:.0%}" for u in person["used"]],
-                                   "months late": person["late"]}), hide_index=True)
+        numbers(person, r)
         log(vault, f"dashboard {who}")

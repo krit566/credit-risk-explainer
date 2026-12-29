@@ -125,7 +125,7 @@ def test_an_update_replaces_every_old_module(start):
 
 
 def test_players_never_read_the_word_ai():
-    for name in ("streamlit_app.py", "ui.py", "panels.py", "saving.py"):
+    for name in ("streamlit_app.py", "ui.py", "panels.py", "saving.py", "signin.py"):
         assert not re.search(r"\bAI\b", (APP.parent / name).read_text(encoding="utf-8")), name
 
 
@@ -177,7 +177,7 @@ def test_pictures_explain_each_level_before_it_starts(start, level):
     assert "penny large" in said(at)
 
 
-@pytest.mark.parametrize("page", ("home", "game", "bank", "connect", "dashboard", *LEVELS))
+@pytest.mark.parametrize("page", ("home", "game", "bank", "connect", "dashboard", "signin", *LEVELS))
 def test_every_screen_says_the_one_thing_to_do(start, page):
     """One yellow instruction, short enough to read at a glance."""
     lines = re.findall(r'class="do"><i>👉</i> (.*?)</div>', said(start(page)))

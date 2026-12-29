@@ -352,8 +352,8 @@ def finished(panel: str):
         st.session_state.visited.append(panel)
 
 
-def home():
-    """The four panels as a path: finished ones are ticked, and the next one glows."""
+def home(sign_in):
+    """The four panels as a path: finished ones are ticked, and the next one glows. `sign_in` draws the door to real accounts."""
     done = [k for k in JOURNEY if k in st.session_state.visited or (k == "game" and st.session_state.stars)]
     following = next((k for k in JOURNEY if k not in done), None)
     draw('<div class="hero"><h1>Credit Quest</h1></div>')
@@ -367,6 +367,7 @@ def home():
             with spot, (act() if key == following else st.container()):
                 st.button(f"{emoji}  \n**{'✅' if key in done else i} {name}**  \n{what}", key=f"door_{key}", width="stretch",
                           type="primary" if key == following else "secondary", on_click=go_to, args=(key,))
+    sign_in()
     draw('<p class="center small">A student project. The people are made up. Not real lending advice.</p>')
 
 
